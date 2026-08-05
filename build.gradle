@@ -55,6 +55,9 @@ dependencies {
 	// --- Structured JSON logging ---
 	implementation 'net.logstash.logback:logstash-logback-encoder:8.0'
 
+	// --- Statutory form PDF rendering ---
+	implementation 'org.apache.pdfbox:pdfbox:3.0.5'
+
 	// --- Lombok ---
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'
