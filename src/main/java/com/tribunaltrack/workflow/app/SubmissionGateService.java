@@ -1,8 +1,8 @@
 package com.tribunaltrack.workflow.app;
 import com.tribunaltrack.forms.domain.repository.FormSubmissionRepository; import com.tribunaltrack.forms.domain.vo.FormNumber;
 import com.tribunaltrack.shared.exception.WorkflowGateException; import com.tribunaltrack.workflow.domain.repository.ComplianceLogRepository; import com.tribunaltrack.workflow.domain.vo.MilestoneType;
-import com.tribunaltrack.workflow.api.SubmissionGateApi; import java.util.Set; import org.springframework.stereotype.Service;
-@Service public class SubmissionGateService implements SubmissionGateApi {
+import com.tribunaltrack.workflow.api.SubmissionGateApi; import com.tribunaltrack.workflow.api.AwardGateApi; import java.util.Set; import org.springframework.stereotype.Service;
+@Service public class SubmissionGateService implements SubmissionGateApi, AwardGateApi {
  private final FormSubmissionRepository forms; private final ComplianceLogRepository logs;
  public SubmissionGateService(FormSubmissionRepository forms,ComplianceLogRepository logs){this.forms=forms;this.logs=logs;}
  public void validateFormSubmission(Long caseId, FormNumber number){

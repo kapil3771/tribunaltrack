@@ -1,0 +1,3 @@
+package com.tribunaltrack.compensation.domain.event;
+import com.tribunaltrack.compensation.domain.vo.AwardBasis; import com.tribunaltrack.shared.event.DomainEvent; import com.tribunaltrack.shared.vo.Money;
+public final class AwardPassedEvent extends DomainEvent {private final Long awardId,caseId;private final AwardBasis basis;private final Money amount;public AwardPassedEvent(Long id,Long caseId,AwardBasis basis,Money amount){this.awardId=id;this.caseId=caseId;this.basis=basis;this.amount=amount;}public Long awardId(){return awardId;}public Long caseId(){return caseId;}public AwardBasis basis(){return basis;}public Money amount(){return amount;}}
