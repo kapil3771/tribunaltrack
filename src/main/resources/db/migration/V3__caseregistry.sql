@@ -103,18 +103,18 @@ CREATE INDEX idx_policies_case ON insurance_policies (case_id);
 CREATE INDEX idx_policies_vehicle ON insurance_policies (vehicle_id);
 
 -- Permissions seed (RBAC authorities for Case Registry endpoints)
-INSERT INTO permissions (code, name, description) VALUES
-    ('CASE_READ', 'Read Cases', 'View case registry and FIR records'),
-    ('CASE_CREATE', 'Create Case', 'Register new cases'),
-    ('CASE_UPDATE', 'Update Case', 'Amend case particulars'),
-    ('STAKEHOLDER_READ', 'Read Stakeholders', 'View stakeholder graph'),
-    ('STAKEHOLDER_CREATE', 'Create Stakeholder', 'Add persons and roles'),
-    ('STAKEHOLDER_UPDATE', 'Update Stakeholder', 'Amend person details and roles'),
-    ('STAKEHOLDER_DELETE', 'Delete Stakeholder', 'Remove role assignments'),
-    ('VEHICLE_READ', 'Read Vehicles', 'View involved vehicles'),
-    ('VEHICLE_CREATE', 'Create Vehicle', 'Register vehicles'),
-    ('VEHICLE_UPDATE', 'Update Vehicle', 'Amend vehicle details'),
-    ('INSURANCE_READ', 'Read Insurance', 'View insurance policies'),
-    ('INSURANCE_CREATE', 'Create Insurance', 'Register policies'),
-    ('INSURANCE_UPDATE', 'Update Insurance', 'Amend policy details')
+INSERT INTO permissions (code, description, created_by, updated_by) VALUES
+    ('CASE_READ', 'View case registry and FIR records', 'system', 'system'),
+    ('CASE_CREATE', 'Register new cases', 'system', 'system'),
+    ('CASE_UPDATE', 'Amend case particulars', 'system', 'system'),
+    ('STAKEHOLDER_READ', 'View stakeholder graph', 'system', 'system'),
+    ('STAKEHOLDER_CREATE', 'Add persons and roles', 'system', 'system'),
+    ('STAKEHOLDER_UPDATE', 'Amend person details and roles', 'system', 'system'),
+    ('STAKEHOLDER_DELETE', 'Remove role assignments', 'system', 'system'),
+    ('VEHICLE_READ', 'View involved vehicles', 'system', 'system'),
+    ('VEHICLE_CREATE', 'Register vehicles', 'system', 'system'),
+    ('VEHICLE_UPDATE', 'Amend vehicle details', 'system', 'system'),
+    ('INSURANCE_READ', 'View insurance policies', 'system', 'system'),
+    ('INSURANCE_CREATE', 'Register policies', 'system', 'system'),
+    ('INSURANCE_UPDATE', 'Amend policy details', 'system', 'system')
 ON CONFLICT (code) DO NOTHING;

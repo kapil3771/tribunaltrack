@@ -15,6 +15,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
+import com.tribunaltrack.workflow.api.SubmissionGateApi;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Service
 public class FormSubmissionService {
@@ -24,22 +26,32 @@ public class FormSubmissionService {
     private final FormProjectionService projection;
     private final ObjectMapper objectMapper;
     private final ApplicationEventPublisher events;
+    private final SubmissionGateApi workflowGate;
 
+    @Autowired
     public FormSubmissionService(CaseRepository cases, FormSubmissionRepository submissions,
             FormValidationService validation, FormProjectionService projection,
-            ObjectMapper objectMapper, ApplicationEventPublisher events) {
+            ObjectMapper objectMapper, ApplicationEventPublisher events, SubmissionGateApi workflowGate) {
         this.cases = cases;
         this.submissions = submissions;
         this.validation = validation;
         this.projection = projection;
         this.objectMapper = objectMapper;
         this.events = events;
+        this.workflowGate = workflowGate;
+    }
+
+    public FormSubmissionService(CaseRepository cases, FormSubmissionRepository submissions,
+            FormValidationService validation, FormProjectionService projection,
+            ObjectMapper objectMapper, ApplicationEventPublisher events) {
+        this(cases, submissions, validation, projection, objectMapper, events, (caseId, number) -> { });
     }
 
     @Transactional
     public FormSubmission submit(Long caseId, FormNumber number, Map<String, Object> payload,
             Long submittedBy) {
         requireCase(caseId);
+        workflowGate.validate(caseId, number);
         if (submissions.existsByCaseIdAndFormNumber(caseId, number)) {
             throw new FormLockedException("Form " + number + " has already been submitted for case " + caseId);
         }

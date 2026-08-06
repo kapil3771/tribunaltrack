@@ -1,0 +1,7 @@
+package com.tribunaltrack.workflow.infra.scheduling;
+import com.tribunaltrack.workflow.app.UrgencyTierService; import com.tribunaltrack.workflow.domain.event.*; import com.tribunaltrack.workflow.domain.repository.StatutoryDeadlineRepository; import com.tribunaltrack.workflow.domain.vo.UrgencyTier;
+import java.time.LocalDate; import net.javacrumbs.shedlock.spring.annotation.SchedulerLock; import org.springframework.context.ApplicationEventPublisher; import org.springframework.scheduling.annotation.Scheduled; import org.springframework.stereotype.Component;
+@Component public class DeadlineScanScheduler { private final StatutoryDeadlineRepository deadlines; private final UrgencyTierService urgency; private final ApplicationEventPublisher events;
+ public DeadlineScanScheduler(StatutoryDeadlineRepository d,UrgencyTierService u,ApplicationEventPublisher e){deadlines=d;urgency=u;events=e;}
+ @Scheduled(cron="${workflow.deadline-scan-cron:0 0 1 * * *}") @SchedulerLock(name="statutoryDeadlineScan",lockAtLeastFor="PT1M",lockAtMostFor="PT30M") public void scan(){LocalDate today=LocalDate.now();deadlines.findIncompleteDueOnOrBefore(today.plusDays(7)).forEach(d->{UrgencyTier tier=urgency.classify(d.dueDate(),today);if(tier==UrgencyTier.RED)events.publishEvent(new DeadlineBreachedEvent(d.caseId(),d.milestone(),d.dueDate()));else events.publishEvent(new DeadlineApproachingEvent(d.caseId(),d.milestone(),d.dueDate()));});}
+}

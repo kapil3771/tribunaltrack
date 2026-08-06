@@ -41,8 +41,8 @@ CREATE TABLE verification_reports (
 );
 CREATE INDEX idx_verification_case ON verification_reports(case_id);
 
-INSERT INTO permissions (code, name, description) VALUES
- ('INVESTIGATION_READ','Read Investigation','View investigation records'),
- ('INVESTIGATION_WRITE','Write Investigation','Capture and amend investigation records'),
- ('INVESTIGATION_VERIFY','Verify Investigation','Record authority verification findings')
+INSERT INTO permissions (code, description, created_by, updated_by) VALUES
+ ('INVESTIGATION_READ','View investigation records','system','system'),
+ ('INVESTIGATION_WRITE','Capture and amend investigation records','system','system'),
+ ('INVESTIGATION_VERIFY','Record authority verification findings','system','system')
 ON CONFLICT (code) DO NOTHING;

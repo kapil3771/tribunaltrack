@@ -58,6 +58,10 @@ dependencies {
 	// --- Statutory form PDF rendering ---
 	implementation 'org.apache.pdfbox:pdfbox:3.0.5'
 
+	// --- Distributed locking for statutory deadline scans ---
+	implementation 'net.javacrumbs.shedlock:shedlock-spring:6.10.0'
+	implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:6.10.0'
+
 	// --- Lombok ---
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'

@@ -60,9 +60,17 @@ class IdentityPersistenceIT extends PostgresIntegrationTest {
                         PermissionCode.of("ROLE_MANAGE"),
                         PermissionCode.of("PERMISSION_READ"));
 
-        // IO is seeded but holds no identity permissions.
+        // IO may receive permissions from later bounded contexts, but never
+        // identity-administration authorities.
         Role io = roleRepository.findByName(RoleName.of("IO")).orElseThrow();
-        assertThat(io.permissionCodes()).isEmpty();
+        assertThat(io.permissionCodes()).doesNotContain(
+                PermissionCode.of("USER_CREATE"),
+                PermissionCode.of("USER_READ"),
+                PermissionCode.of("USER_UPDATE"),
+                PermissionCode.of("USER_DELETE"),
+                PermissionCode.of("ROLE_READ"),
+                PermissionCode.of("ROLE_MANAGE"),
+                PermissionCode.of("PERMISSION_READ"));
     }
 
     @Test

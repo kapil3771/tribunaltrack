@@ -1,0 +1,5 @@
+package com.tribunaltrack.workflow.infra.persistence;
+import com.tribunaltrack.workflow.domain.model.ComplianceLog; import com.tribunaltrack.workflow.domain.repository.ComplianceLogRepository; import com.tribunaltrack.workflow.domain.vo.*; import java.util.*; import org.springframework.stereotype.Repository;
+@Repository public class CompliancePersistenceAdapter implements ComplianceLogRepository {private final ComplianceJpaRepository jpa;public CompliancePersistenceAdapter(ComplianceJpaRepository jpa){this.jpa=jpa;}
+ public ComplianceLog save(ComplianceLog l){var e=new ComplianceLogJpaEntity();e.caseId=l.caseId();e.milestone=l.milestone().name();e.detail=l.detail();e.delayStatus=l.delayStatus().name();e.recordedAt=l.recordedAt();return domain(jpa.save(e));} public List<ComplianceLog> findByCaseId(Long id){return jpa.findByCaseIdOrderByRecordedAt(id).stream().map(this::domain).toList();}
+ private ComplianceLog domain(ComplianceLogJpaEntity e){return new ComplianceLog(e.getId(),e.caseId,MilestoneType.valueOf(e.milestone),e.detail,DelayStatus.valueOf(e.delayStatus),e.recordedAt);}}

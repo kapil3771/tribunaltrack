@@ -16,7 +16,21 @@ import com.tribunaltrack.shared.exception.ValidationException;
  */
 public enum CaseStatus {
     DRAFT,
-    REGISTERED;
+    REGISTERED,
+    FAR_FILED,
+    RIGHTS_DELIVERED,
+    FORMS_COLLECTED,
+    IAR_FILED,
+    VICTIM_FORMS_COLLECTED,
+    DAR_FILED,
+    TRIBUNAL_REVIEW,
+    INSURER_DECISION,
+    CONSENT_AWARD,
+    INQUIRY,
+    AWARDED,
+    DISBURSEMENT_PENDING,
+    COMPLIANCE_VERIFIED,
+    CLOSED;
 
     /** Parses a status name case-insensitively, rejecting unknown values. */
     public static CaseStatus from(String raw) {
