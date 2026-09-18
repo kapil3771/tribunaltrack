@@ -79,6 +79,13 @@ springdoc:
     path: /swagger-ui.html
     operations-sorter: method
 
+notification:
+  websocket:
+    # Comma-separated origin patterns allowed to open the STOMP handshake
+    # (Blueprint §11/§15 origin restriction). No wildcard is shipped; override
+    # per environment.
+    allowed-origin-patterns: ${NOTIFICATION_WS_ALLOWED_ORIGINS:http://localhost:8080}
+
 logging:
   level:
     root: INFO
