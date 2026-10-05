@@ -43,7 +43,7 @@ public class VehicleController {
     @GetMapping("/{vehicleId}")
     @PreAuthorize("hasAuthority('VEHICLE_READ')")
     public VehicleResponse get(@PathVariable Long caseId, @PathVariable Long vehicleId) {
-        return VehicleResponse.from(vehicleService.getVehicle(vehicleId));
+        return VehicleResponse.from(vehicleService.getVehicle(caseId, vehicleId));
     }
 
     @PostMapping
@@ -66,7 +66,7 @@ public class VehicleController {
             @PathVariable Long caseId,
             @PathVariable Long vehicleId,
             @Valid @RequestBody UpdateVehicleRequest request) {
-        Vehicle updated = vehicleService.updateVehicle(vehicleId, new VehicleDetails(
+        Vehicle updated = vehicleService.updateVehicle(caseId, vehicleId, new VehicleDetails(
                 request.registrationNumber(),
                 request.offending(),
                 request.driverPersonId(),

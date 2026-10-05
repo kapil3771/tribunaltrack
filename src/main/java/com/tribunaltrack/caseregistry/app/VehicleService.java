@@ -2,7 +2,6 @@ package com.tribunaltrack.caseregistry.app;
 
 import com.tribunaltrack.caseregistry.app.CaseCommands.VehicleDetails;
 import com.tribunaltrack.caseregistry.domain.model.Vehicle;
-import com.tribunaltrack.caseregistry.domain.repository.CaseRepository;
 import com.tribunaltrack.caseregistry.domain.repository.PersonRepository;
 import com.tribunaltrack.caseregistry.domain.repository.VehicleRepository;
 import com.tribunaltrack.caseregistry.domain.vo.RegistrationNumber;
@@ -22,17 +21,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class VehicleService {
 
-    private final CaseRepository caseRepository;
     private final VehicleRepository vehicleRepository;
     private final PersonRepository personRepository;
+    private final CaseAccessService caseAccessService;
 
     public VehicleService(
-            CaseRepository caseRepository,
             VehicleRepository vehicleRepository,
-            PersonRepository personRepository) {
-        this.caseRepository = caseRepository;
+            PersonRepository personRepository,
+            CaseAccessService caseAccessService) {
         this.vehicleRepository = vehicleRepository;
         this.personRepository = personRepository;
+        this.caseAccessService = caseAccessService;
     }
 
     /** Records a new vehicle within a case. */
@@ -52,21 +51,24 @@ public class VehicleService {
 
     @Transactional(readOnly = true)
     public List<Vehicle> listVehicles(Long caseId) {
-        requireCase(caseId);
+        caseAccessService.requireCaseRead(caseId);
         return vehicleRepository.findByCaseId(caseId);
     }
 
     @Transactional(readOnly = true)
-    public Vehicle getVehicle(Long vehicleId) {
-        return vehicleRepository
+    public Vehicle getVehicle(Long caseId, Long vehicleId) {
+        Vehicle vehicle = vehicleRepository
                 .findById(vehicleId)
                 .orElseThrow(() -> ResourceNotFoundException.of("Vehicle", vehicleId));
+        caseAccessService.requireChildInCase(caseId, vehicle.caseId(), "Vehicle", vehicleId);
+        caseAccessService.requireCaseRead(caseId);
+        return vehicle;
     }
 
     /** Updates a vehicle's registration, offending flag and driver/owner bindings. */
     @Transactional
-    public Vehicle updateVehicle(Long vehicleId, VehicleDetails details) {
-        Vehicle vehicle = getVehicle(vehicleId);
+    public Vehicle updateVehicle(Long caseId, Long vehicleId, VehicleDetails details) {
+        Vehicle vehicle = getVehicle(caseId, vehicleId);
         RegistrationNumber registration = parseRegistration(details.registrationNumber());
         if (registration != null
                 && !registration.equals(vehicle.registrationNumber())
@@ -110,8 +112,6 @@ public class VehicleService {
     }
 
     private void requireCase(Long caseId) {
-        if (!caseRepository.findById(caseId).isPresent()) {
-            throw ResourceNotFoundException.of("Case", caseId);
-        }
+        caseAccessService.requireCase(caseId);
     }
 }

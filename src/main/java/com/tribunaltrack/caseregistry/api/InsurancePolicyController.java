@@ -44,7 +44,7 @@ public class InsurancePolicyController {
     @GetMapping("/{policyId}")
     @PreAuthorize("hasAuthority('INSURANCE_READ')")
     public InsurancePolicyResponse get(@PathVariable Long caseId, @PathVariable Long policyId) {
-        return InsurancePolicyResponse.from(insuranceService.getPolicy(policyId));
+        return InsurancePolicyResponse.from(insuranceService.getPolicy(caseId, policyId));
     }
 
     @PostMapping
@@ -68,7 +68,7 @@ public class InsurancePolicyController {
             @PathVariable Long caseId,
             @PathVariable Long policyId,
             @Valid @RequestBody UpdateInsurancePolicyRequest request) {
-        InsurancePolicy updated = insuranceService.updatePolicy(policyId, new PolicyDetails(
+        InsurancePolicy updated = insuranceService.updatePolicy(caseId, policyId, new PolicyDetails(
                 request.vehicleId(),
                 request.policyNumber(),
                 request.period(),

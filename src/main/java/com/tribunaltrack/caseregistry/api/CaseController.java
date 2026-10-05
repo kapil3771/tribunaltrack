@@ -16,8 +16,8 @@ import com.tribunaltrack.caseregistry.app.InsuranceService;
 import com.tribunaltrack.caseregistry.app.StakeholderService;
 import com.tribunaltrack.caseregistry.app.VehicleService;
 import com.tribunaltrack.caseregistry.domain.model.Case;
-import com.tribunaltrack.caseregistry.domain.vo.CaseStatus;
 import com.tribunaltrack.caseregistry.domain.vo.NatureOfAccident;
+import com.tribunaltrack.shared.exception.ValidationException;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -106,8 +106,9 @@ public class CaseController {
     @PreAuthorize("hasAuthority('CASE_UPDATE')")
     public CaseResponse patch(@PathVariable Long id, @RequestBody PatchCaseRequest request) {
         if (request.status() != null) {
-            return CaseResponse.from(
-                    caseRegistrationService.changeStatus(id, CaseStatus.from(request.status())));
+            throw new ValidationException(
+                    "Case status is not patchable here; use the workflow transition endpoint "
+                            + "POST /api/v1/cases/" + id + "/workflow/transitions");
         }
         return CaseResponse.from(caseRegistrationService.getCase(id));
     }

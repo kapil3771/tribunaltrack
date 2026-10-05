@@ -5,9 +5,7 @@ import com.tribunaltrack.caseregistry.app.CaseCommands.RegisterCase;
 import com.tribunaltrack.caseregistry.domain.event.CaseRegisteredEvent;
 import com.tribunaltrack.caseregistry.domain.model.Case;
 import com.tribunaltrack.caseregistry.domain.repository.CaseRepository;
-import com.tribunaltrack.caseregistry.domain.vo.CaseStatus;
 import com.tribunaltrack.caseregistry.domain.vo.FirIdentifier;
-import com.tribunaltrack.shared.exception.ResourceNotFoundException;
 import com.tribunaltrack.shared.exception.ValidationException;
 import java.util.List;
 import org.springframework.context.ApplicationEventPublisher;
@@ -26,11 +24,15 @@ public class CaseRegistrationService {
 
     private final CaseRepository caseRepository;
     private final ApplicationEventPublisher events;
+    private final CaseAccessService caseAccessService;
 
     public CaseRegistrationService(
-            CaseRepository caseRepository, ApplicationEventPublisher events) {
+            CaseRepository caseRepository,
+            ApplicationEventPublisher events,
+            CaseAccessService caseAccessService) {
         this.caseRepository = caseRepository;
         this.events = events;
+        this.caseAccessService = caseAccessService;
     }
 
     /** Registers a new case, rejecting a duplicate FIR natural key. */
@@ -57,20 +59,18 @@ public class CaseRegistrationService {
 
     @Transactional(readOnly = true)
     public List<Case> listCases() {
-        return caseRepository.findAll();
+        return caseAccessService.filterAccessible(caseRepository.findAll());
     }
 
     @Transactional(readOnly = true)
     public Case getCase(Long id) {
-        return caseRepository
-                .findById(id)
-                .orElseThrow(() -> ResourceNotFoundException.of("Case", id));
+        return caseAccessService.requireCaseRead(id);
     }
 
     /** Amends the mutable accident particulars and statutory section of a case. */
     @Transactional
     public Case amend(Long id, AmendCase command) {
-        Case caseEntity = getCase(id);
+        Case caseEntity = caseAccessService.requireCase(id);
         caseEntity.amendAccidentParticulars(
                 command.accidentDate(),
                 command.accidentTime(),
@@ -82,11 +82,4 @@ public class CaseRegistrationService {
         return caseRepository.save(caseEntity);
     }
 
-    /** Changes the registration status of a case (e.g. DRAFT → REGISTERED). */
-    @Transactional
-    public Case changeStatus(Long id, CaseStatus status) {
-        Case caseEntity = getCase(id);
-        caseEntity.changeStatus(status);
-        return caseRepository.save(caseEntity);
-    }
 }

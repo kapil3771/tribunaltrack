@@ -1,15 +1,17 @@
 package com.tribunaltrack.caseregistry.app;
 
 import com.tribunaltrack.caseregistry.app.CaseCommands.PolicyDetails;
+import com.tribunaltrack.caseregistry.domain.model.Case;
 import com.tribunaltrack.caseregistry.domain.model.InsurancePolicy;
 import com.tribunaltrack.caseregistry.domain.model.Vehicle;
-import com.tribunaltrack.caseregistry.domain.repository.CaseRepository;
 import com.tribunaltrack.caseregistry.domain.repository.InsurancePolicyRepository;
 import com.tribunaltrack.caseregistry.domain.repository.VehicleRepository;
 import com.tribunaltrack.caseregistry.domain.vo.Address;
+import com.tribunaltrack.shared.exception.AuthorizationException;
 import com.tribunaltrack.shared.exception.ResourceNotFoundException;
 import com.tribunaltrack.shared.exception.ValidationException;
 import java.util.List;
+import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,17 +24,17 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class InsuranceService {
 
-    private final CaseRepository caseRepository;
     private final InsurancePolicyRepository policyRepository;
     private final VehicleRepository vehicleRepository;
+    private final CaseAccessService caseAccessService;
 
     public InsuranceService(
-            CaseRepository caseRepository,
             InsurancePolicyRepository policyRepository,
-            VehicleRepository vehicleRepository) {
-        this.caseRepository = caseRepository;
+            VehicleRepository vehicleRepository,
+            CaseAccessService caseAccessService) {
         this.policyRepository = policyRepository;
         this.vehicleRepository = vehicleRepository;
+        this.caseAccessService = caseAccessService;
     }
 
     /** Records a new policy within a case, optionally bound to a vehicle. */
@@ -60,21 +62,38 @@ public class InsuranceService {
 
     @Transactional(readOnly = true)
     public List<InsurancePolicy> listPolicies(Long caseId) {
-        requireCase(caseId);
-        return policyRepository.findByCaseId(caseId);
+        Case caseEntity = caseAccessService.requireCaseRead(caseId);
+        List<InsurancePolicy> policies = policyRepository.findByCaseId(caseId);
+        if (caseAccessService.canAccess(caseEntity)) {
+            return policies;
+        }
+        Set<Long> scope = caseAccessService.insurerPolicyScope(caseId);
+        if (scope.isEmpty()) {
+            throw new AuthorizationException(
+                    "You are not authorized to view insurance policies on case " + caseId);
+        }
+        return policies.stream().filter(policy -> scope.contains(policy.id())).toList();
     }
 
     @Transactional(readOnly = true)
-    public InsurancePolicy getPolicy(Long policyId) {
-        return policyRepository
-                .findById(policyId)
-                .orElseThrow(() -> ResourceNotFoundException.of("InsurancePolicy", policyId));
+    public InsurancePolicy getPolicy(Long caseId, Long policyId) {
+        InsurancePolicy policy = requirePolicyInCase(caseId, policyId);
+        Case caseEntity = caseAccessService.requireCaseRead(caseId);
+        if (caseAccessService.canAccess(caseEntity)) {
+            return policy;
+        }
+        if (!caseAccessService.insurerPolicyScope(caseId).contains(policyId)) {
+            throw new AuthorizationException(
+                    "You are not authorized to view insurance policy " + policyId);
+        }
+        return policy;
     }
 
     /** Updates the mutable policy details and (optionally) its vehicle binding. */
     @Transactional
-    public InsurancePolicy updatePolicy(Long policyId, PolicyDetails details) {
-        InsurancePolicy policy = getPolicy(policyId);
+    public InsurancePolicy updatePolicy(Long caseId, Long policyId, PolicyDetails details) {
+        InsurancePolicy policy = requirePolicyInCase(caseId, policyId);
+        caseAccessService.requireCase(caseId);
         if (details.vehicleId() != null) {
             requireVehicleInCase(details.vehicleId(), policy.caseId());
             policy.bindToVehicle(details.vehicleId());
@@ -93,6 +112,14 @@ public class InsuranceService {
         return policyRepository.save(policy);
     }
 
+    private InsurancePolicy requirePolicyInCase(Long caseId, Long policyId) {
+        InsurancePolicy policy = policyRepository
+                .findById(policyId)
+                .orElseThrow(() -> ResourceNotFoundException.of("InsurancePolicy", policyId));
+        caseAccessService.requireChildInCase(caseId, policy.caseId(), "InsurancePolicy", policyId);
+        return policy;
+    }
+
     private void requireVehicleInCase(Long vehicleId, Long caseId) {
         Vehicle vehicle = vehicleRepository
                 .findById(vehicleId)
@@ -104,8 +131,6 @@ public class InsuranceService {
     }
 
     private void requireCase(Long caseId) {
-        if (!caseRepository.findById(caseId).isPresent()) {
-            throw ResourceNotFoundException.of("Case", caseId);
-        }
+        caseAccessService.requireCase(caseId);
     }
 }
