@@ -32,6 +32,7 @@ public class FormPersistenceAdapter implements FormSubmissionRepository, FormPro
         entity.setSubmittedBy(value.submittedBy());
         entity.setSubmittedAt(value.submittedAt());
         entity.setStatus(value.status().name());
+        entity.setInsurancePolicyId(value.insurancePolicyId());
         entity = submissions.save(entity);
 
         FormLockJpaEntity lock = new FormLockJpaEntity();
@@ -90,7 +91,8 @@ public class FormPersistenceAdapter implements FormSubmissionRepository, FormPro
         return FormSubmission.rehydrate(entity.getId(), entity.getCaseId(),
                 FormNumber.from(entity.getFormNumber()), entity.getPayloadJson(),
                 entity.getSubmittedBy(), entity.getSubmittedAt(),
-                FormStatus.valueOf(entity.getStatus()), lock.getLockedAt(), lock.getLockedBy());
+                FormStatus.valueOf(entity.getStatus()), lock.getLockedAt(), lock.getLockedBy(),
+                entity.getInsurancePolicyId());
     }
 
     private FormProjectionJpaEntity toEntity(Long submissionId, FormFieldProjection field) {
