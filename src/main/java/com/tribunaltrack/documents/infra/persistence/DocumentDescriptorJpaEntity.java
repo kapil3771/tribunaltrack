@@ -12,4 +12,6 @@ public class DocumentDescriptorJpaEntity extends BaseEntity {
  @Column(nullable=false,length=200) String title; @Column(name="uploaded_by",nullable=false) Long uploadedBy;
  @Column(nullable=false,length=20) String status; @Column(name="latest_version_no",nullable=false) int latestVersionNumber;
  @Column(name="created_at_domain",nullable=false) Instant createdAtDomain;
+ @Column(nullable=false,length=40) String visibility;
+ @Column(name="insurance_policy_id") Long insurancePolicyId;
 }
