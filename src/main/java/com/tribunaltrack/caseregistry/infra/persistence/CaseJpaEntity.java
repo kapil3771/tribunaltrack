@@ -4,6 +4,7 @@ import com.tribunaltrack.shared.persistence.BaseEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
@@ -42,6 +43,27 @@ public class CaseJpaEntity extends BaseEntity {
 
     @Column(name = "current_status", nullable = false, length = 30)
     private String currentStatus;
+
+    @Column(name = "closure_basis", length = 30)
+    private String closureBasis;
+
+    @Column(name = "closure_evidence_reference", length = 500)
+    private String closureEvidenceReference;
+
+    @Column(name = "closure_reason", length = 1000)
+    private String closureReason;
+
+    @Column(name = "closed_at")
+    private Instant closedAt;
+
+    @Column(name = "status_before_closure", length = 30)
+    private String statusBeforeClosure;
+
+    @Column(name = "revived_at")
+    private Instant revivedAt;
+
+    @Column(name = "revival_order_reference", length = 500)
+    private String revivalOrderReference;
 
     public CaseJpaEntity() {
         // JPA + persistence mapper (populated via setters)
@@ -117,5 +139,61 @@ public class CaseJpaEntity extends BaseEntity {
 
     public void setCurrentStatus(String currentStatus) {
         this.currentStatus = currentStatus;
+    }
+
+    public String getClosureBasis() {
+        return closureBasis;
+    }
+
+    public void setClosureBasis(String closureBasis) {
+        this.closureBasis = closureBasis;
+    }
+
+    public String getClosureEvidenceReference() {
+        return closureEvidenceReference;
+    }
+
+    public void setClosureEvidenceReference(String closureEvidenceReference) {
+        this.closureEvidenceReference = closureEvidenceReference;
+    }
+
+    public String getClosureReason() {
+        return closureReason;
+    }
+
+    public void setClosureReason(String closureReason) {
+        this.closureReason = closureReason;
+    }
+
+    public Instant getClosedAt() {
+        return closedAt;
+    }
+
+    public void setClosedAt(Instant closedAt) {
+        this.closedAt = closedAt;
+    }
+
+    public String getStatusBeforeClosure() {
+        return statusBeforeClosure;
+    }
+
+    public void setStatusBeforeClosure(String statusBeforeClosure) {
+        this.statusBeforeClosure = statusBeforeClosure;
+    }
+
+    public Instant getRevivedAt() {
+        return revivedAt;
+    }
+
+    public void setRevivedAt(Instant revivedAt) {
+        this.revivedAt = revivedAt;
+    }
+
+    public String getRevivalOrderReference() {
+        return revivalOrderReference;
+    }
+
+    public void setRevivalOrderReference(String revivalOrderReference) {
+        this.revivalOrderReference = revivalOrderReference;
     }
 }
