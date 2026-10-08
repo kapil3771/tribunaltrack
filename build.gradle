@@ -38,6 +38,8 @@ dependencies {
 
 	// --- Observability (Actuator + Micrometer) ---
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// Prometheus registry so /actuator/prometheus is actually served (OPS-004).
+	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
 
 	// --- Database migrations (Flyway) ---
 	// Spring Boot 4 modularized auto-configuration: flyway-core alone no longer
