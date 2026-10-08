@@ -71,6 +71,16 @@ public class RsaKeyProvider {
             throw new IllegalStateException(
                     property + " must be configured (no default key material is shipped)");
         }
+        // A value that still contains a ${...} token means the external property
+        // (e.g. JWT_PRIVATE_KEY_LOCATION) was not supplied, so Spring left the
+        // placeholder literal. Fail fast with a clear message rather than treating
+        // it as a resource path.
+        if (location.contains("${")) {
+            throw new IllegalStateException(property + " is unresolved (" + location
+                    + "); set the corresponding environment variable "
+                    + "(e.g. JWT_PRIVATE_KEY_LOCATION / JWT_PUBLIC_KEY_LOCATION) "
+                    + "or use scripts/run-local.sh for local development");
+        }
     }
 
     /** Reads a PEM resource, strips its armour, and Base64-decodes the body. */

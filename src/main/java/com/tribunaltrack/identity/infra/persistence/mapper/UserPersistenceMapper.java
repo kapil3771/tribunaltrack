@@ -26,7 +26,9 @@ public final class UserPersistenceMapper {
                 RolePersistenceMapper.toDomain(entity.getRole()),
                 entity.isEnabled(),
                 entity.isLocked(),
-                entity.getLastLoginAt());
+                entity.getLastLoginAt(),
+                entity.getFailedLoginAttempts(),
+                entity.getLockedUntil());
     }
 
     public static UserJpaEntity toNewEntity(User user, RoleJpaEntity managedRole) {
@@ -45,5 +47,7 @@ public final class UserPersistenceMapper {
         entity.setEnabled(user.isEnabled());
         entity.setLocked(user.isLocked());
         entity.setLastLoginAt(user.lastLoginAt());
+        entity.setFailedLoginAttempts(user.failedLoginAttempts());
+        entity.setLockedUntil(user.lockedUntil());
     }
 }

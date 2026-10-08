@@ -5,6 +5,7 @@ import com.tribunaltrack.identity.api.dto.RefreshRequest;
 import com.tribunaltrack.identity.api.dto.TokenResponse;
 import com.tribunaltrack.identity.app.AuthenticationService;
 import com.tribunaltrack.identity.app.TokenPair;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -31,9 +32,21 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public TokenResponse login(@Valid @RequestBody LoginRequest request) {
-        TokenPair tokens = authenticationService.login(request.username(), request.password());
+    public TokenResponse login(
+            @Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest) {
+        TokenPair tokens = authenticationService.login(
+                request.username(), request.password(), clientKey(httpRequest));
         return TokenResponse.from(tokens);
+    }
+
+    /** Coarse caller discriminator for the login rate limiter (never audited as PII). */
+    private static String clientKey(HttpServletRequest request) {
+        String forwarded = request.getHeader("X-Forwarded-For");
+        if (forwarded != null && !forwarded.isBlank()) {
+            int comma = forwarded.indexOf(',');
+            return (comma > 0 ? forwarded.substring(0, comma) : forwarded).trim();
+        }
+        return request.getRemoteAddr();
     }
 
     @PostMapping("/refresh")
