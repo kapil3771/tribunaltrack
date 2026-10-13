@@ -24,6 +24,7 @@ out/
 # Environment
 .env
 .env.*
+!.env.example
 
 # Java
 *.class
@@ -33,3 +34,12 @@ bin/
 
 # OS
 Thumbs.db
+
+# Local development secrets (JWT RSA key pair, PII key)
+.local-keys/
+
+# Local compose secrets directory (JWT key pair mounted into the container)
+secrets/
+
+# Local runtime data (uploaded document bytes under data/documents)
+data/
