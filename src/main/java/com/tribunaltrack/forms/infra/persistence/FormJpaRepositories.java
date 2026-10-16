@@ -13,6 +13,12 @@ interface FormSubmissionJpaRepository extends JpaRepository<FormSubmissionJpaEnt
 interface FormLockJpaRepository extends JpaRepository<FormLockJpaEntity, Long> {
 }
 
+interface FormCopyJpaRepository extends JpaRepository<FormCopyJpaEntity, Long> {
+    List<FormCopyJpaEntity> findByFormSubmissionIdOrderById(Long formSubmissionId);
+    List<FormCopyJpaEntity> findByCaseIdOrderById(Long caseId);
+    List<FormCopyJpaEntity> findByRecipientUserIdOrderById(Long recipientUserId);
+}
+
 interface FormProjectionJpaRepository extends JpaRepository<FormProjectionJpaEntity, Long> {
     List<FormProjectionJpaEntity> findByFormSubmissionIdOrderByFieldPath(Long submissionId);
     void deleteByFormSubmissionId(Long submissionId);
