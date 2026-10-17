@@ -22,12 +22,13 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
  */
 @Configuration
 @EnableMethodSecurity
-@EnableConfigurationProperties(JwtProperties.class)
+@EnableConfigurationProperties({JwtProperties.class, IdentitySecurityProperties.class})
 public class SecurityConfig {
 
     private static final String[] PUBLIC_ENDPOINTS = {
         "/api/v1/auth/login",
         "/api/v1/auth/refresh",
+        "/api/v1/stakeholder-activations/activate",
         "/v3/api-docs/**",
         "/swagger-ui/**",
         "/swagger-ui.html",

@@ -5,7 +5,9 @@ import com.tribunaltrack.caseregistry.domain.vo.Address;
 import com.tribunaltrack.caseregistry.domain.vo.ContactInfo;
 import com.tribunaltrack.caseregistry.domain.vo.PanRef;
 import com.tribunaltrack.caseregistry.domain.vo.PersonName;
+import com.tribunaltrack.caseregistry.domain.vo.VerificationStatus;
 import com.tribunaltrack.shared.exception.ValidationException;
+import java.time.Instant;
 import java.util.Objects;
 
 /**
@@ -27,6 +29,9 @@ public final class Person {
     private ContactInfo contactInfo;
     private AadhaarRef aadhaar;
     private PanRef pan;
+    private VerificationStatus verificationStatus;
+    private Instant verifiedAt;
+    private Long verifiedBy;
 
     private Person(
             Long id,
@@ -35,7 +40,10 @@ public final class Person {
             Address address,
             ContactInfo contactInfo,
             AadhaarRef aadhaar,
-            PanRef pan) {
+            PanRef pan,
+            VerificationStatus verificationStatus,
+            Instant verifiedAt,
+            Long verifiedBy) {
         this.name = Objects.requireNonNull(name, "name");
         this.contactInfo = contactInfo == null ? ContactInfo.empty() : contactInfo;
         this.id = id;
@@ -43,6 +51,11 @@ public final class Person {
         this.address = address;
         this.aadhaar = aadhaar;
         this.pan = pan;
+        this.verificationStatus = verificationStatus == null
+                ? VerificationStatus.UNVERIFIED
+                : verificationStatus;
+        this.verifiedAt = verifiedAt;
+        this.verifiedBy = verifiedBy;
     }
 
     /** Records a new person within a case's boundary. */
@@ -56,7 +69,8 @@ public final class Person {
         if (caseId == null) {
             throw new ValidationException("A person must belong to a case");
         }
-        return new Person(null, caseId, name, address, contactInfo, aadhaar, pan);
+        return new Person(null, caseId, name, address, contactInfo, aadhaar, pan,
+                VerificationStatus.UNVERIFIED, null, null);
     }
 
     /** Reconstitutes a persisted person. */
@@ -68,10 +82,27 @@ public final class Person {
             ContactInfo contactInfo,
             AadhaarRef aadhaar,
             PanRef pan) {
+        return rehydrate(id, caseId, name, address, contactInfo, aadhaar, pan,
+                VerificationStatus.UNVERIFIED, null, null);
+    }
+
+    /** Reconstitutes a persisted person including its verification state. */
+    public static Person rehydrate(
+            Long id,
+            Long caseId,
+            PersonName name,
+            Address address,
+            ContactInfo contactInfo,
+            AadhaarRef aadhaar,
+            PanRef pan,
+            VerificationStatus verificationStatus,
+            Instant verifiedAt,
+            Long verifiedBy) {
         if (id == null) {
             throw new ValidationException("Persisted person requires an id");
         }
-        return new Person(id, caseId, name, address, contactInfo, aadhaar, pan);
+        return new Person(id, caseId, name, address, contactInfo, aadhaar, pan,
+                verificationStatus, verifiedAt, verifiedBy);
     }
 
     /** Updates the mutable identity/contact details of the person. */
@@ -82,6 +113,28 @@ public final class Person {
         this.contactInfo = contactInfo == null ? ContactInfo.empty() : contactInfo;
         this.aadhaar = aadhaar;
         this.pan = pan;
+        // Identity/contact changes invalidate a prior verification: it must be
+        // re-established against the amended details.
+        this.verificationStatus = VerificationStatus.UNVERIFIED;
+        this.verifiedAt = null;
+        this.verifiedBy = null;
+    }
+
+    /**
+     * Records that an authorized staff member verified this stakeholder record.
+     * Idempotent: verifying an already-verified record changes nothing.
+     */
+    public boolean verify(Long actorUserId, Instant when) {
+        if (actorUserId == null) {
+            throw new ValidationException("Verification requires the verifying staff user");
+        }
+        if (verificationStatus == VerificationStatus.VERIFIED) {
+            return false;
+        }
+        this.verificationStatus = VerificationStatus.VERIFIED;
+        this.verifiedAt = Objects.requireNonNull(when, "when");
+        this.verifiedBy = actorUserId;
+        return true;
     }
 
     public Long id() {
@@ -110,6 +163,18 @@ public final class Person {
 
     public PanRef pan() {
         return pan;
+    }
+
+    public VerificationStatus verificationStatus() {
+        return verificationStatus;
+    }
+
+    public Instant verifiedAt() {
+        return verifiedAt;
+    }
+
+    public Long verifiedBy() {
+        return verifiedBy;
     }
 
     @Override

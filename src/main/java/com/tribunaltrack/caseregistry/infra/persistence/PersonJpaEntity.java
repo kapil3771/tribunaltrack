@@ -1,9 +1,16 @@
 package com.tribunaltrack.caseregistry.infra.persistence;
 
+import com.tribunaltrack.caseregistry.infra.persistence.converter.AadhaarPiiConverter;
+import com.tribunaltrack.caseregistry.infra.persistence.converter.AddressPiiConverter;
+import com.tribunaltrack.caseregistry.infra.persistence.converter.EmailPiiConverter;
+import com.tribunaltrack.caseregistry.infra.persistence.converter.MobilePiiConverter;
+import com.tribunaltrack.caseregistry.infra.persistence.converter.PanPiiConverter;
 import com.tribunaltrack.shared.persistence.BaseEntity;
 import jakarta.persistence.Column;
+import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
+import java.time.Instant;
 
 /**
  * JPA row mapping for the {@code persons} table (Blueprint §4, M:1 case). The
@@ -21,20 +28,36 @@ public class PersonJpaEntity extends BaseEntity {
     @Column(name = "full_name", nullable = false, length = 150)
     private String fullName;
 
-    @Column(name = "address", length = 500)
+    // PII columns are stored as authenticated ciphertext (SEC-001); the column
+    // lengths below accommodate the Base64 envelope on top of the plaintext bound.
+    @Convert(converter = AddressPiiConverter.class)
+    @Column(name = "address", length = 2048)
     private String address;
 
-    @Column(name = "mobile_number", length = 20)
+    @Convert(converter = MobilePiiConverter.class)
+    @Column(name = "mobile_number", length = 256)
     private String mobileNumber;
 
-    @Column(name = "email", length = 255)
+    @Convert(converter = EmailPiiConverter.class)
+    @Column(name = "email", length = 512)
     private String email;
 
-    @Column(name = "aadhaar_number", length = 12)
+    @Convert(converter = AadhaarPiiConverter.class)
+    @Column(name = "aadhaar_number", length = 128)
     private String aadhaarNumber;
 
-    @Column(name = "pan_number", length = 10)
+    @Convert(converter = PanPiiConverter.class)
+    @Column(name = "pan_number", length = 128)
     private String panNumber;
+
+    @Column(name = "verification_status", nullable = false, length = 20)
+    private String verificationStatus;
+
+    @Column(name = "verified_at")
+    private Instant verifiedAt;
+
+    @Column(name = "verified_by")
+    private Long verifiedBy;
 
     public PersonJpaEntity() {
         // JPA + persistence mapper (populated via setters)
@@ -94,5 +117,29 @@ public class PersonJpaEntity extends BaseEntity {
 
     public void setPanNumber(String panNumber) {
         this.panNumber = panNumber;
+    }
+
+    public String getVerificationStatus() {
+        return verificationStatus;
+    }
+
+    public void setVerificationStatus(String verificationStatus) {
+        this.verificationStatus = verificationStatus;
+    }
+
+    public Instant getVerifiedAt() {
+        return verifiedAt;
+    }
+
+    public void setVerifiedAt(Instant verifiedAt) {
+        this.verifiedAt = verifiedAt;
+    }
+
+    public Long getVerifiedBy() {
+        return verifiedBy;
+    }
+
+    public void setVerifiedBy(Long verifiedBy) {
+        this.verifiedBy = verifiedBy;
     }
 }

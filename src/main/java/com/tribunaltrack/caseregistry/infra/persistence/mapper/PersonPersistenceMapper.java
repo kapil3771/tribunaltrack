@@ -6,6 +6,7 @@ import com.tribunaltrack.caseregistry.domain.vo.Address;
 import com.tribunaltrack.caseregistry.domain.vo.ContactInfo;
 import com.tribunaltrack.caseregistry.domain.vo.PanRef;
 import com.tribunaltrack.caseregistry.domain.vo.PersonName;
+import com.tribunaltrack.caseregistry.domain.vo.VerificationStatus;
 import com.tribunaltrack.caseregistry.infra.persistence.PersonJpaEntity;
 
 /**
@@ -31,7 +32,12 @@ public final class PersonPersistenceMapper {
                 address,
                 contact,
                 aadhaar,
-                pan);
+                pan,
+                entity.getVerificationStatus() == null
+                        ? VerificationStatus.UNVERIFIED
+                        : VerificationStatus.valueOf(entity.getVerificationStatus()),
+                entity.getVerifiedAt(),
+                entity.getVerifiedBy());
     }
 
     public static PersonJpaEntity toNewEntity(Person person) {
@@ -50,5 +56,8 @@ public final class PersonPersistenceMapper {
         entity.setEmail(contact == null ? null : contact.email());
         entity.setAadhaarNumber(person.aadhaar() == null ? null : person.aadhaar().value());
         entity.setPanNumber(person.pan() == null ? null : person.pan().value());
+        entity.setVerificationStatus(person.verificationStatus().name());
+        entity.setVerifiedAt(person.verifiedAt());
+        entity.setVerifiedBy(person.verifiedBy());
     }
 }
