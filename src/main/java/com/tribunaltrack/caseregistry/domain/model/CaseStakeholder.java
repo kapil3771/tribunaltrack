@@ -3,6 +3,7 @@ package com.tribunaltrack.caseregistry.domain.model;
 import com.tribunaltrack.caseregistry.domain.vo.StakeholderRole;
 import com.tribunaltrack.shared.exception.ValidationException;
 import java.util.Objects;
+import java.util.List;
 
 /**
  * Association linking a {@link Person} to a {@link Case} in a specific
@@ -42,6 +43,15 @@ public final class CaseStakeholder {
 
     public StakeholderRole role() {
         return role;
+    }
+
+    /** Legacy duplicate records remain intact and require explicit staff review. */
+    public static void requireUnambiguousOwner(List<CaseStakeholder> stakeholders) {
+        if (stakeholders.stream().filter(link -> link.role() == StakeholderRole.OWNER).count() > 1) {
+            throw new ValidationException("This case has multiple existing Owner records. "
+                    + "Ask the investigating officer or registry to review the discrepancy before "
+                    + "assigning or activating an Owner account. Existing records have been retained.");
+        }
     }
 
     @Override

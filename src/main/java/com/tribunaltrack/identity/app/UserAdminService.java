@@ -29,6 +29,7 @@ public class UserAdminService {
     private final RoleRepository roleRepository;
     private final PasswordHasher passwordHasher;
     private final TokenService tokenService;
+    private final PasswordPolicy passwordPolicy;
     private final ApplicationEventPublisher events;
 
     public UserAdminService(
@@ -36,11 +37,13 @@ public class UserAdminService {
             RoleRepository roleRepository,
             PasswordHasher passwordHasher,
             TokenService tokenService,
+            PasswordPolicy passwordPolicy,
             ApplicationEventPublisher events) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.passwordHasher = passwordHasher;
         this.tokenService = tokenService;
+        this.passwordPolicy = passwordPolicy;
         this.events = events;
     }
 
@@ -57,10 +60,8 @@ public class UserAdminService {
         if (userRepository.existsByUsername(username)) {
             throw new ValidationException("Username " + username + " is already taken");
         }
-        if (rawPassword == null || rawPassword.isBlank()) {
-            throw new ValidationException("Password must not be blank");
-        }
         Role role = requireRole(roleName);
+        passwordPolicy.validateForRole(rawPassword, role);
 
         User user = User.provision(
                 username, passwordHasher.hash(rawPassword), displayName, email, role);
@@ -127,10 +128,8 @@ public class UserAdminService {
     /** Resets the user's password and revokes active refresh tokens. */
     @Transactional
     public void resetPassword(Long id, String rawNewPassword) {
-        if (rawNewPassword == null || rawNewPassword.isBlank()) {
-            throw new ValidationException("Password must not be blank");
-        }
         User user = getUser(id);
+        passwordPolicy.validateForRole(rawNewPassword, user.role());
         user.changePassword(passwordHasher.hash(rawNewPassword));
         userRepository.save(user);
         tokenService.revokeAllForUser(id);

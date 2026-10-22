@@ -15,6 +15,9 @@ public interface CaseRepository {
 
     Optional<Case> findById(Long id);
 
+    /** Locks this case until the surrounding write transaction completes. */
+    Optional<Case> findByIdForUpdate(Long id);
+
     Optional<Case> findByFir(FirIdentifier fir);
 
     List<Case> findAll();

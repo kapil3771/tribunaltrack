@@ -39,6 +39,11 @@ public class CaseRepositoryAdapter implements CaseRepository {
     }
 
     @Override
+    public Optional<Case> findByIdForUpdate(Long id) {
+        return jpa.findByIdForUpdate(id).map(CasePersistenceMapper::toDomain);
+    }
+
+    @Override
     public Optional<Case> findByFir(FirIdentifier fir) {
         return jpa.findByFirNumberAndPoliceStation(fir.firNumber(), fir.policeStation())
                 .map(CasePersistenceMapper::toDomain);
