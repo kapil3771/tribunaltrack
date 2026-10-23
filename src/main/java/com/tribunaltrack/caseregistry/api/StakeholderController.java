@@ -8,11 +8,13 @@ import com.tribunaltrack.caseregistry.api.dto.UpdateStakeholderRequest;
 import com.tribunaltrack.caseregistry.app.CaseCommands.PersonDetails;
 import com.tribunaltrack.caseregistry.app.StakeholderService;
 import com.tribunaltrack.caseregistry.domain.model.Person;
+import com.tribunaltrack.identity.app.port.AuthenticatedPrincipal;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -72,7 +74,7 @@ public class StakeholderController {
             @PathVariable Long caseId,
             @PathVariable Long personId,
             @Valid @RequestBody UpdateStakeholderRequest request) {
-        Person updated = stakeholderService.updatePerson(personId, new PersonDetails(
+        Person updated = stakeholderService.updatePerson(caseId, personId, new PersonDetails(
                 request.name(),
                 request.address(),
                 request.mobile(),
@@ -80,6 +82,15 @@ public class StakeholderController {
                 request.aadhaar(),
                 request.pan()));
         return PersonResponse.from(updated);
+    }
+
+    @PostMapping("/persons/{personId}/corrections")
+    @PreAuthorize("hasAuthority('STAKEHOLDER_UPDATE')")
+    public PersonResponse correct(@PathVariable Long caseId, @PathVariable Long personId,
+            @Valid @RequestBody com.tribunaltrack.caseregistry.api.dto.CorrectStakeholderRequest request,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return PersonResponse.from(stakeholderService.correctPerson(caseId, personId, request.name(), request.address(),
+                request.mobile(), request.email(), request.reason(), request.evidenceDocumentId(), principal.userId()));
     }
 
     @PostMapping("/persons/{personId}/roles")
@@ -90,7 +101,22 @@ public class StakeholderController {
             @Valid @RequestBody AssignRoleRequest request) {
         return ResponseEntity.status(201)
                 .body(StakeholderResponse.from(
-                        stakeholderService.assignRole(personId, request.role())));
+                        stakeholderService.assignRole(caseId, personId, request.role())));
+    }
+
+    /**
+     * Verifies a pre-registered stakeholder record. This is a separate,
+     * auditable action from registration and requires {@code STAKEHOLDER_VERIFY}
+     * (case-scoped IO or registry oversight); entering the record does not verify it.
+     */
+    @PostMapping("/persons/{personId}/verify")
+    @PreAuthorize("hasAuthority('STAKEHOLDER_VERIFY')")
+    public PersonResponse verify(
+            @PathVariable Long caseId,
+            @PathVariable Long personId,
+            @AuthenticationPrincipal AuthenticatedPrincipal principal) {
+        return PersonResponse.from(
+                stakeholderService.verifyPerson(caseId, personId, principal.userId()));
     }
 
     @DeleteMapping("/persons/{personId}/roles/{role}")
