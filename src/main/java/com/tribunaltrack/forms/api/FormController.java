@@ -4,6 +4,7 @@ import com.tribunaltrack.forms.api.dto.FormResponse;
 import com.tribunaltrack.forms.api.dto.SubmitFormRequest;
 import com.tribunaltrack.forms.app.FormPdfService;
 import com.tribunaltrack.forms.app.FormSubmissionService;
+import com.tribunaltrack.forms.app.FormCaptureService;
 import com.tribunaltrack.forms.domain.vo.FormNumber;
 import com.tribunaltrack.identity.app.port.AuthenticatedPrincipal;
 import jakarta.validation.Valid;
@@ -27,11 +28,21 @@ import org.springframework.web.bind.annotation.RestController;
 public class FormController {
     private final FormSubmissionService submissions;
     private final FormPdfService pdfs;
+    private final FormCaptureService capture;
 
-    public FormController(FormSubmissionService submissions, FormPdfService pdfs) {
+    public FormController(FormSubmissionService submissions, FormPdfService pdfs, FormCaptureService capture) {
         this.submissions = submissions;
         this.pdfs = pdfs;
+        this.capture = capture;
     }
+
+    @GetMapping("/cases/{caseId}/forms/capture-context")
+    @PreAuthorize("hasAuthority('FORM_READ')")
+    public FormCaptureService.Context captureContext(@PathVariable Long caseId) { return capture.context(caseId); }
+
+    @GetMapping("/forms/{submissionId}/content")
+    @PreAuthorize("hasAuthority('FORM_READ')")
+    public java.util.Map<String, Object> content(@PathVariable Long submissionId) { return submissions.content(submissionId); }
 
     @GetMapping("/cases/{caseId}/forms")
     @PreAuthorize("hasAuthority('FORM_READ')")
@@ -45,7 +56,7 @@ public class FormController {
             @PathVariable String formNumber, @Valid @RequestBody SubmitFormRequest request,
             @AuthenticationPrincipal AuthenticatedPrincipal principal) {
         var saved = submissions.submit(caseId, FormNumber.from(formNumber),
-                request.payload(), principal.userId());
+                request.payload(), principal.userId(), request.insurancePolicyId());
         return ResponseEntity.created(URI.create("/api/v1/forms/" + saved.id()))
                 .body(FormResponse.from(saved));
     }
