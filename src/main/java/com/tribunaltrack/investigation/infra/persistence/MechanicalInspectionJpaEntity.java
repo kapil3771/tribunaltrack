@@ -3,6 +3,8 @@ package com.tribunaltrack.investigation.infra.persistence;
 import com.tribunaltrack.shared.persistence.BaseEntity;
 import jakarta.persistence.*;
 import java.time.LocalDate;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity @Table(name="mechanical_inspections")
 public class MechanicalInspectionJpaEntity extends BaseEntity {
@@ -14,5 +16,6 @@ public class MechanicalInspectionJpaEntity extends BaseEntity {
     @Column(name="scratch_type") String scratchType; @Column(name="scratch_location") String scratchLocation;
     @Column(name="point_of_impact") String pointOfImpact; @Column(name="steering_condition") String steeringCondition;
     @Column(name="wheels_condition") String wheelsCondition; @Column(name="damage_description",columnDefinition="text") String damageDescription;
+    @JdbcTypeCode(SqlTypes.JSON)
     @Column(name="findings_json",columnDefinition="jsonb") String findingsJson;
 }

@@ -4,6 +4,7 @@ import com.tribunaltrack.identity.app.port.AccessTokenService;
 import com.tribunaltrack.identity.app.port.AuthenticatedPrincipal;
 import com.tribunaltrack.identity.app.port.IssuedAccessToken;
 import com.tribunaltrack.identity.domain.model.User;
+import com.tribunaltrack.identity.domain.repository.UserRepository;
 import com.tribunaltrack.identity.domain.vo.PermissionCode;
 import com.tribunaltrack.shared.exception.AuthenticationException;
 import io.jsonwebtoken.Claims;
@@ -13,16 +14,17 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import java.time.Instant;
 import java.util.Date;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * RS256 JWT access-token service (Blueprint §9). Signs with the private key and
  * verifies with the public key from {@link RsaKeyProvider}; embeds the subject
- * identity, role, and permission codes as claims for stateless RBAC.
+ * identity, role, and permission codes as client hints. Verification reloads
+ * the account's current enabled state, role and grants for backend authorization.
  */
 @Service
 public class JwtAccessTokenService implements AccessTokenService {
@@ -33,10 +35,12 @@ public class JwtAccessTokenService implements AccessTokenService {
 
     private final RsaKeyProvider keys;
     private final JwtProperties properties;
+    private final UserRepository users;
 
-    public JwtAccessTokenService(RsaKeyProvider keys, JwtProperties properties) {
+    public JwtAccessTokenService(RsaKeyProvider keys, JwtProperties properties, UserRepository users) {
         this.keys = keys;
         this.properties = properties;
+        this.users = users;
     }
 
     @Override
@@ -63,6 +67,7 @@ public class JwtAccessTokenService implements AccessTokenService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public AuthenticatedPrincipal verify(String compactToken) {
         try {
             Jws<Claims> jws = Jwts.parser()
@@ -75,10 +80,19 @@ public class JwtAccessTokenService implements AccessTokenService {
             Long userId = claims.get(CLAIM_USER_ID, Number.class) == null
                     ? null
                     : claims.get(CLAIM_USER_ID, Number.class).longValue();
-            String role = claims.get(CLAIM_ROLE, String.class);
-            Set<String> permissions = extractPermissions(claims);
-
-            return new AuthenticatedPrincipal(userId, claims.getSubject(), role, permissions);
+            if (userId == null) {
+                throw new AuthenticationException("Access token has no account");
+            }
+            User user = users.findById(userId)
+                    .filter(User::canAuthenticate)
+                    .filter(current -> current.username().value().equals(claims.getSubject()))
+                    .orElseThrow(() -> new AuthenticationException("Account is no longer active"));
+            // Signed claims establish identity; current persisted grants establish authority.
+            // This applies to HTTP and STOMP authentication, including already-issued JWTs.
+            Set<String> permissions = user.effectivePermissions().stream()
+                    .map(PermissionCode::value).collect(Collectors.toUnmodifiableSet());
+            return new AuthenticatedPrincipal(user.id(), user.username().value(),
+                    user.role().name().value(), permissions);
         } catch (ExpiredJwtException e) {
             throw new AuthenticationException("Access token has expired");
         } catch (JwtException | IllegalArgumentException e) {
@@ -86,14 +100,4 @@ public class JwtAccessTokenService implements AccessTokenService {
         }
     }
 
-    @SuppressWarnings("unchecked")
-    private static Set<String> extractPermissions(Claims claims) {
-        Object raw = claims.get(CLAIM_PERMISSIONS);
-        if (raw instanceof List<?> list) {
-            return list.stream()
-                    .map(String::valueOf)
-                    .collect(Collectors.toCollection(LinkedHashSet::new));
-        }
-        return Set.of();
-    }
 }

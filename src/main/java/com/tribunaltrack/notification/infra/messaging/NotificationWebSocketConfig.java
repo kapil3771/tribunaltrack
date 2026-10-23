@@ -1,19 +1,11 @@
 package com.tribunaltrack.notification.infra.messaging;
 
-import com.tribunaltrack.identity.app.port.AccessTokenService;
-import com.tribunaltrack.shared.exception.AuthenticationException;
-import java.security.Principal;
+import com.tribunaltrack.notification.infra.security.StompAuthenticationInterceptor;
+import com.tribunaltrack.notification.infra.security.NotificationDeliveryAuthorizationInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.messaging.Message;
-import org.springframework.messaging.MessageChannel;
 import org.springframework.messaging.simp.config.ChannelRegistration;
 import org.springframework.messaging.simp.config.MessageBrokerRegistry;
-import org.springframework.messaging.simp.stomp.StompCommand;
-import org.springframework.messaging.simp.stomp.StompHeaderAccessor;
-import org.springframework.messaging.support.ChannelInterceptor;
-import org.springframework.messaging.support.MessageHeaderAccessor;
-import org.springframework.util.StringUtils;
 import org.springframework.web.socket.config.annotation.EnableWebSocketMessageBroker;
 import org.springframework.web.socket.config.annotation.StompEndpointRegistry;
 import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerConfigurer;
@@ -21,29 +13,32 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 /**
  * STOMP endpoint and broker for the documented notification topics (Blueprint
  * §11). Only the three implemented outbound destinations are brokered; no inbound
- * application destination and no per-topic authorization rule is registered,
- * because none is documented.
+ * application destination is registered. Subscription authorization is enforced
+ * per destination by {@link StompAuthenticationInterceptor} (see
+ * {@code NotificationSubscriptionAuthorizer}).
  *
  * <p>The HTTP handshake is permitted by
  * {@code NotificationWebSocketSecurityConfig} because a browser cannot attach an
  * Authorization header to a WebSocket upgrade. Authentication instead happens on
  * the STOMP CONNECT frame using the existing identity
- * {@link AccessTokenService} port, so it is neither weakened nor duplicated, and
- * no Identity internals are modified. A session that never presents a valid
- * token cannot complete CONNECT and therefore cannot subscribe to any topic.
+ * {@code AccessTokenService} port, so it is neither weakened nor duplicated. A
+ * session that never presents a valid token cannot complete CONNECT, and a
+ * connected session may only subscribe to destinations its identity is
+ * authorized for.
  */
 @Configuration
 @EnableWebSocketMessageBroker
 public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
-    private static final String BEARER_PREFIX = "Bearer ";
-
-    private final AccessTokenService accessTokens;
+    private final StompAuthenticationInterceptor authenticationInterceptor;
+    private final NotificationDeliveryAuthorizationInterceptor deliveryInterceptor;
     private final String[] allowedOriginPatterns;
 
-    public NotificationWebSocketConfig(AccessTokenService accessTokens,
+    public NotificationWebSocketConfig(StompAuthenticationInterceptor authenticationInterceptor,
+            NotificationDeliveryAuthorizationInterceptor deliveryInterceptor,
             @Value("${notification.websocket.allowed-origin-patterns}") String[] allowedOriginPatterns) {
-        this.accessTokens = accessTokens;
+        this.authenticationInterceptor = authenticationInterceptor;
+        this.deliveryInterceptor = deliveryInterceptor;
         this.allowedOriginPatterns = allowedOriginPatterns;
     }
 
@@ -59,36 +54,11 @@ public class NotificationWebSocketConfig implements WebSocketMessageBrokerConfig
 
     @Override
     public void configureClientInboundChannel(ChannelRegistration registration) {
-        registration.interceptors(new ConnectAuthenticationInterceptor());
+        registration.interceptors(authenticationInterceptor);
     }
 
-    /** Binds a verified identity to the STOMP session during CONNECT. */
-    private final class ConnectAuthenticationInterceptor implements ChannelInterceptor {
-
-        @Override
-        public Message<?> preSend(Message<?> message, MessageChannel channel) {
-            StompHeaderAccessor accessor = MessageHeaderAccessor.getAccessor(message, StompHeaderAccessor.class);
-            if (accessor != null && StompCommand.CONNECT.equals(accessor.getCommand())) {
-                accessor.setUser(authenticate(accessor));
-            }
-            return message;
-        }
-
-        private Principal authenticate(StompHeaderAccessor accessor) {
-            String header = accessor.getFirstNativeHeader("Authorization");
-            if (!StringUtils.hasText(header) || !header.startsWith(BEARER_PREFIX)) {
-                throw new AuthenticationException("A bearer access token is required to connect");
-            }
-            var principal = accessTokens.verify(header.substring(BEARER_PREFIX.length()));
-            return new StompPrincipal(principal.username());
-        }
-    }
-
-    private record StompPrincipal(String name) implements Principal {
-
-        @Override
-        public String getName() {
-            return name;
-        }
+    @Override
+    public void configureClientOutboundChannel(ChannelRegistration registration) {
+        registration.interceptors(deliveryInterceptor);
     }
 }
