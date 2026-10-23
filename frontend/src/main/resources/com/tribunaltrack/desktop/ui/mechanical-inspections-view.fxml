@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Mechanical Inspections" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addButton" text="Record inspection…" onAction="#onAdd" styleClass="primary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Record inspections against a case vehicle. Earlier inspections remain; upload signed reports in Documents."/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="inspectionTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity">
+            <columns>
+                <TableColumn fx:id="idColumn" text="Inspection ID" prefWidth="90"/>
+                <TableColumn fx:id="vehicleColumn" text="Vehicle ID" prefWidth="80"/>
+                <TableColumn fx:id="inspectionDateColumn" text="Inspection Date" prefWidth="120"/>
+                <TableColumn fx:id="inspectorColumn" text="Inspector" prefWidth="150"/>
+                <TableColumn fx:id="inspectorRegColumn" text="Inspector Reg. No." prefWidth="150"/>
+                <TableColumn fx:id="signatureDateColumn" text="Signature Date" prefWidth="120"/>
+                <TableColumn fx:id="locationColumn" text="Inspection Location" prefWidth="170"/>
+                <TableColumn fx:id="paintFoundColumn" text="Paint Transfer" prefWidth="110"/>
+                <TableColumn fx:id="paintColourColumn" text="Paint Colour" prefWidth="120"/>
+                <TableColumn fx:id="paintLocationColumn" text="Paint Location" prefWidth="140"/>
+                <TableColumn fx:id="scratchTypeColumn" text="Scratch Type" prefWidth="120"/>
+                <TableColumn fx:id="scratchLocationColumn" text="Scratch Location" prefWidth="140"/>
+                <TableColumn fx:id="pointOfImpactColumn" text="Point of Impact" prefWidth="140"/>
+                <TableColumn fx:id="steeringColumn" text="Steering" prefWidth="120"/>
+                <TableColumn fx:id="wheelsColumn" text="Wheels" prefWidth="120"/>
+                <TableColumn fx:id="damageColumn" text="Damage Description" prefWidth="200"/>
+                <TableColumn fx:id="findingsColumn" text="Findings (JSON)" prefWidth="200"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

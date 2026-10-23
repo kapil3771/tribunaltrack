@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Site Plan" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="editButton" text="Capture / update…" onAction="#onEdit" styleClass="primary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Capture road geometry and the site-plan description. Upload the signed sketch as SITE_PLAN_IMAGE in Documents."/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <ScrollPane fx:id="scrollPane" fitToWidth="true" styleClass="detail-scroll"
+                    maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <VBox styleClass="panel" spacing="14" maxWidth="Infinity">
+                <GridPane hgap="26" vgap="12">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="150" prefWidth="160"/>
+                        <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                        <ColumnConstraints minWidth="150" prefWidth="160"/>
+                        <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                    </columnConstraints>
+
+                    <Label text="Site Plan ID" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                    <Label fx:id="idValue" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                    <Label text="Preparation Date" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                    <Label fx:id="preparationDateValue" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                    <Label text="Collision From Type" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                    <Label fx:id="collisionFromTypeValue" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                    <Label text="Road Direction" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                    <Label fx:id="roadDirectionValue" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+                    <Label text="Number of Lanes" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                    <Label fx:id="numberOfLanesValue" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                    <Label text="Road Width" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+                    <Label fx:id="roadWidthValue" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+
+                    <Label text="Area Type" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                    <Label fx:id="areaTypeValue" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                    <Label text="Road Owning Agency" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+                    <Label fx:id="roadOwningAgencyValue" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
+
+                    <Label text="Structure Type" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                    <Label fx:id="structureTypeValue" styleClass="field-value" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                    <Label text="Road Surface Type" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+                    <Label fx:id="roadSurfaceTypeValue" styleClass="field-value" GridPane.rowIndex="4" GridPane.columnIndex="3"/>
+
+                    <Label text="Surface Condition" styleClass="field-label" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                    <Label fx:id="surfaceConditionValue" styleClass="field-value" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                    <Label text="Carriageway Type" styleClass="field-label" GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+                    <Label fx:id="carriagewayTypeValue" styleClass="field-value" GridPane.rowIndex="5" GridPane.columnIndex="3"/>
+
+                    <Label text="Accident Location" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                    <Label fx:id="accidentLocationValue" styleClass="field-value" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+                    <Label text="Horizontal Curve" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="2"/>
+                    <Label fx:id="horizontalCurveValue" styleClass="field-value" GridPane.rowIndex="6" GridPane.columnIndex="3"/>
+
+                    <Label text="Vertical Curve" styleClass="field-label" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                    <Label fx:id="verticalCurveValue" styleClass="field-value" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+                    <Label text="Junction Type" styleClass="field-label" GridPane.rowIndex="7" GridPane.columnIndex="2"/>
+                    <Label fx:id="junctionTypeValue" styleClass="field-value" GridPane.rowIndex="7" GridPane.columnIndex="3"/>
+
+                    <Label text="Junction Control" styleClass="field-label" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                    <Label fx:id="junctionControlValue" styleClass="field-value" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                    <Label text="Sight Distance" styleClass="field-label" GridPane.rowIndex="8" GridPane.columnIndex="2"/>
+                    <Label fx:id="sightDistanceValue" styleClass="field-value" GridPane.rowIndex="8" GridPane.columnIndex="3"/>
+
+                    <Label text="Speed Limit" styleClass="field-label" GridPane.rowIndex="9" GridPane.columnIndex="0"/>
+                    <Label fx:id="speedLimitValue" styleClass="field-value" GridPane.rowIndex="9" GridPane.columnIndex="1"/>
+                    <Label text="Road Margins" styleClass="field-label" GridPane.rowIndex="9" GridPane.columnIndex="2"/>
+                    <Label fx:id="roadMarginsValue" styleClass="field-value" GridPane.rowIndex="9" GridPane.columnIndex="3"/>
+
+                    <Label text="Terrain Type" styleClass="field-label" GridPane.rowIndex="10" GridPane.columnIndex="0"/>
+                    <Label fx:id="terrainTypeValue" styleClass="field-value" GridPane.rowIndex="10" GridPane.columnIndex="1"/>
+                    <Label text="Surface Gradient Type" styleClass="field-label" GridPane.rowIndex="10" GridPane.columnIndex="2"/>
+                    <Label fx:id="surfaceGradientTypeValue" styleClass="field-value" GridPane.rowIndex="10" GridPane.columnIndex="3"/>
+
+                    <Label text="Physical Divider Barrier" styleClass="field-label" GridPane.rowIndex="11" GridPane.columnIndex="0"/>
+                    <Label fx:id="physicalDividerBarrierValue" styleClass="field-value" GridPane.rowIndex="11" GridPane.columnIndex="1"/>
+                    <Label text="Median Type" styleClass="field-label" GridPane.rowIndex="11" GridPane.columnIndex="2"/>
+                    <Label fx:id="medianTypeValue" styleClass="field-value" GridPane.rowIndex="11" GridPane.columnIndex="3"/>
+
+                    <Label text="Pedestrian Infrastructure" styleClass="field-label" GridPane.rowIndex="12" GridPane.columnIndex="0"/>
+                    <Label fx:id="pedestrianInfrastructureValue" styleClass="field-value" GridPane.rowIndex="12" GridPane.columnIndex="1"/>
+                    <Label text="Ongoing Road Work" styleClass="field-label" GridPane.rowIndex="12" GridPane.columnIndex="2"/>
+                    <Label fx:id="ongoingRoadWorkValue" styleClass="field-value" GridPane.rowIndex="12" GridPane.columnIndex="3"/>
+
+                    <Label text="Road Markings" styleClass="field-label" GridPane.rowIndex="13" GridPane.columnIndex="0"/>
+                    <Label fx:id="roadMarkingsValue" styleClass="field-value" GridPane.rowIndex="13" GridPane.columnIndex="1"/>
+                    <Label text="Road Sign Board" styleClass="field-label" GridPane.rowIndex="13" GridPane.columnIndex="2"/>
+                    <Label fx:id="roadSignBoardValue" styleClass="field-value" GridPane.rowIndex="13" GridPane.columnIndex="3"/>
+
+                    <Label text="Road Accident Factors" styleClass="field-label" GridPane.rowIndex="14" GridPane.columnIndex="0"/>
+                    <Label fx:id="roadAccidentFactorsValue" styleClass="field-value" wrapText="true" maxWidth="Infinity"
+                           GridPane.rowIndex="14" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+
+                    <Label text="Detailed Site Plan" styleClass="field-label" GridPane.rowIndex="15" GridPane.columnIndex="0"/>
+                    <Label fx:id="detailedSitePlanValue" styleClass="field-value" wrapText="true" maxWidth="Infinity"
+                           GridPane.rowIndex="15" GridPane.columnIndex="1" GridPane.columnSpan="3"/>
+                </GridPane>
+            </VBox>
+        </ScrollPane>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>
