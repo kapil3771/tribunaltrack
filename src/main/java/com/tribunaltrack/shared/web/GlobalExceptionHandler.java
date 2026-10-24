@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * Single global handler mapping the exception hierarchy (Blueprint §13) to
@@ -99,6 +100,14 @@ public class GlobalExceptionHandler {
                 request);
         log.warn("Access denied on {}: {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem);
+    }
+
+    /** Unknown routes are missing resources, with a safe client-facing 404. */
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> handleMissingResource(
+            NoResourceFoundException ex, HttpServletRequest request) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(base(
+                HttpStatus.NOT_FOUND, "Not Found", "The requested resource was not found.", request));
     }
 
     /** Last-resort handler: never leak internal messages/stack details. */
