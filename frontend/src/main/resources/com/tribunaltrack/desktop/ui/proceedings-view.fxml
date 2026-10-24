@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" styleClass="module-root" spacing="10">
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Label text="Tribunal proceedings" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label text="Record scrutiny and reasoned outcomes. Complete the existing workflow review transition after reviewing the DAR; hearings do not silently advance the case." wrapText="true" styleClass="module-hint"/>
+    <Label fx:id="feedbackLabel" wrapText="true" styleClass="status-label"/>
+    <HBox spacing="8">
+        <Button fx:id="scheduleButton" text="Schedule hearing…" onAction="#onSchedule" styleClass="primary-button"/>
+        <Button fx:id="heldButton" text="Record held / outcome…" onAction="#onHeld" styleClass="secondary-button"/>
+        <Button fx:id="adjournButton" text="Adjourn selected…" onAction="#onAdjourn" styleClass="secondary-button"/>
+    </HBox>
+    <TableView fx:id="hearingTable" prefHeight="180" VBox.vgrow="ALWAYS" styleClass="case-table">
+        <columns>
+            <TableColumn fx:id="hearingDateColumn" text="Scheduled date" prefWidth="140"/>
+            <TableColumn fx:id="purposeColumn" text="Purpose" prefWidth="160"/>
+            <TableColumn fx:id="hearingStatusColumn" text="Status" prefWidth="120"/>
+            <TableColumn fx:id="outcomeColumn" text="Outcome / adjournment reason" prefWidth="420"/>
+        </columns>
+    </TableView>
+    <Separator/>
+    <HBox spacing="8">
+        <Label text="Reasoned orders" styleClass="section-title"/>
+        <Button fx:id="draftButton" text="Draft directions…" onAction="#onDraft" styleClass="primary-button"/>
+        <Button fx:id="pronounceButton" text="Record pronouncement…" onAction="#onPronounce" styleClass="secondary-button"/>
+        <Button fx:id="certifyButton" text="Attach certified copy…" onAction="#onCertify" styleClass="secondary-button"/>
+    </HBox>
+    <TableView fx:id="orderTable" prefHeight="160" styleClass="case-table">
+        <columns>
+            <TableColumn fx:id="orderDateColumn" text="Order date" prefWidth="140"/>
+            <TableColumn fx:id="titleColumn" text="Title" prefWidth="440"/>
+            <TableColumn fx:id="orderStatusColumn" text="Status" prefWidth="220"/>
+        </columns>
+    </TableView>
+    <TextArea fx:id="orderText" editable="false" wrapText="true" prefRowCount="4" promptText="Select an order to read its reasons."/>
+    <TitledPane fx:id="noticesPane" text="Recorded notices and service" expanded="false">
+        <content>
+            <VBox spacing="8">
+                <TableView fx:id="noticeTable" prefHeight="140" styleClass="case-table"/>
+                <TextArea fx:id="noticeText" editable="false" wrapText="true" prefRowCount="3" promptText="Select a notice for its recorded service and acknowledgement."/>
+            </VBox>
+        </content>
+    </TitledPane>
+</VBox>
