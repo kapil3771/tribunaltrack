@@ -1,0 +1,45 @@
+# Gradle
+.gradle/
+build/
+out/
+
+# IntelliJ
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Eclipse
+.project
+.classpath
+.settings/
+
+# Mac
+.DS_Store
+
+# Logs
+*.log
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Java
+*.class
+
+# Generated
+bin/
+
+# OS
+Thumbs.db
+
+# Local development secrets (JWT RSA key pair, PII key)
+.local-keys/
+
+# Local compose secrets directory (JWT key pair mounted into the container)
+secrets/
+
+# Local runtime data (uploaded document bytes under data/documents)
+data/

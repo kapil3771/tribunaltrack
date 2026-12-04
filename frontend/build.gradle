@@ -1,0 +1,117 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.tribunaltrack'
+version = '1.0.0'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+ext {
+    javafxVersion = '17.0.19'
+    jacksonVersion = '2.17.2'
+    junitVersion = '5.10.2'
+}
+
+// JavaFX publishes platform-specific artifacts; resolve the right classifier for the build host.
+static String resolveJavafxPlatform() {
+    def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+    def arch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+    if (os.contains('win')) {
+        return 'win'
+    }
+    if (os.contains('mac')) {
+        return arch.contains('aarch64') ? 'mac-aarch64' : 'mac'
+    }
+    if (os.contains('linux')) {
+        return arch.contains('aarch64') ? 'linux-aarch64' : 'linux'
+    }
+    throw new GradleException("Unsupported host OS for JavaFX: ${os} (${arch})")
+}
+
+ext.javafxPlatform = resolveJavafxPlatform()
+
+dependencies {
+    ['base', 'graphics', 'controls', 'fxml'].each { module ->
+        implementation "org.openjfx:javafx-${module}:${javafxVersion}:${javafxPlatform}"
+    }
+    implementation "com.fasterxml.jackson.core:jackson-databind:${jacksonVersion}"
+    implementation "com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${jacksonVersion}"
+
+    testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+application {
+    // Launcher does NOT extend Application so JavaFX can start from the classpath
+    // (avoids "JavaFX runtime components are missing") and works under jpackage.
+    mainClass = 'com.tribunaltrack.desktop.Launcher'
+    applicationDefaultJvmArgs = ['-Dfile.encoding=UTF-8']
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}
+
+tasks.named('jar') {
+    manifest {
+        attributes(
+            'Implementation-Title': 'TribunalTrack Desktop',
+            'Implementation-Version': project.version,
+            'Main-Class': 'com.tribunaltrack.desktop.Launcher'
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Native packaging via the JDK's jpackage tool.
+//
+//   ./gradlew jpackage                 -> self-contained app image for this OS
+//   ./gradlew jpackage -PjpackageType=exe  -> installer .exe (Windows: requires WiX 3.x+)
+//
+// jpackage bundles a trimmed Java runtime and the JavaFX jars, so the produced
+// application runs without a separate Java installation.
+// ---------------------------------------------------------------------------
+tasks.register('jpackage', Exec) {
+    group = 'distribution'
+    description = 'Builds a self-contained native application image using the JDK jpackage tool.'
+    dependsOn tasks.named('installDist')
+
+    def jpackageType = (project.findProperty('jpackageType') ?: 'app-image').toString()
+    def appImageDir = layout.buildDirectory.dir('jpackage').get().asFile
+    def installDir = layout.buildDirectory.dir("install/${project.name}").get().asFile
+    def javaHome = System.getProperty('java.home')
+    def jpackageExecutable = javafxPlatform == 'win' ? 'bin/jpackage.exe' : 'bin/jpackage'
+    def jpackageTool = new File(javaHome, jpackageExecutable)
+
+    doFirst {
+        if (!jpackageTool.canExecute()) {
+            throw new GradleException("jpackage not found at ${jpackageTool}. Run with a JDK 17+ that includes jpackage.")
+        }
+        delete(appImageDir)
+        appImageDir.mkdirs()
+    }
+
+    commandLine(
+            jpackageTool.absolutePath,
+            '--type', jpackageType,
+            '--name', 'TribunalTrack',
+            '--app-version', project.version.toString(),
+            '--vendor', 'TribunalTrack',
+            '--description', 'MACT Case Management — TribunalTrack Desktop',
+            '--input', new File(installDir, 'lib').absolutePath,
+            '--main-jar', "${project.name}-${project.version}.jar",
+            '--main-class', 'com.tribunaltrack.desktop.Launcher',
+            '--dest', appImageDir.absolutePath,
+            '--java-options', '-Dfile.encoding=UTF-8'
+    )
+}

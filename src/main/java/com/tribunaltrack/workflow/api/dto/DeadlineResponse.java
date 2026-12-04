@@ -1,0 +1,3 @@
+package com.tribunaltrack.workflow.api.dto;
+import com.tribunaltrack.workflow.app.UrgencyTierService; import com.tribunaltrack.workflow.domain.model.StatutoryDeadline; import java.time.LocalDate;
+public record DeadlineResponse(Long id,String milestone,String basis,String legalReference,LocalDate originalDueDate,LocalDate dueDate,LocalDate actualDate,String delayStatus,String urgency){public static DeadlineResponse from(StatutoryDeadline d,UrgencyTierService u){return new DeadlineResponse(d.id(),d.milestone().name(),d.basis().name(),d.legalReference(),d.originalDueDate(),d.dueDate(),d.actualDate(),d.delayStatus().name(),d.actualDate()==null?u.classify(d.dueDate(),LocalDate.now()).name():null);}}

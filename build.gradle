@@ -1,0 +1,120 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '4.1.0'
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.tribunaltrack'
+version = '0.0.1-SNAPSHOT'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)
+	}
+}
+
+repositories {
+	mavenCentral()
+}
+
+dependencies {
+	// --- Web / persistence / validation foundation ---
+	implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+	// STOMP outbound fan-out for the Notification bounded context (Blueprint §11).
+	implementation 'org.springframework.boot:spring-boot-starter-websocket'
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+	implementation 'org.springframework.boot:spring-boot-starter-validation'
+	implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+
+	// --- Security (Spring Security + JJWT for RS256 access/refresh tokens) ---
+	implementation 'org.springframework.boot:spring-boot-starter-security'
+	implementation 'io.jsonwebtoken:jjwt-api:0.12.6'
+	runtimeOnly 'io.jsonwebtoken:jjwt-impl:0.12.6'
+	runtimeOnly 'io.jsonwebtoken:jjwt-jackson:0.12.6'
+
+	// --- DTO mapping (MapStruct) ---
+	implementation 'org.mapstruct:mapstruct:1.6.3'
+	annotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+
+	// --- Observability (Actuator + Micrometer) ---
+	implementation 'org.springframework.boot:spring-boot-starter-actuator'
+	// Prometheus registry so /actuator/prometheus is actually served (OPS-004).
+	runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+
+	// --- Database migrations (Flyway) ---
+	// Spring Boot 4 modularized auto-configuration: flyway-core alone no longer
+	// registers FlywayAutoConfiguration, so migrations never run and Hibernate
+	// ddl-auto=validate fails against an empty schema. The Boot 4 starter brings
+	// flyway-core plus the auto-configuration; the PostgreSQL dialect module is
+	// not transitive and must stay explicit.
+	implementation 'org.springframework.boot:spring-boot-starter-flyway'
+	implementation 'org.flywaydb:flyway-database-postgresql'
+
+	// --- PostgreSQL driver ---
+	runtimeOnly 'org.postgresql:postgresql'
+
+	// --- OpenAPI / Swagger UI ---
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.3'
+
+	// --- Structured JSON logging ---
+	implementation 'net.logstash.logback:logstash-logback-encoder:8.0'
+
+	// --- Statutory form PDF rendering ---
+	implementation 'org.apache.pdfbox:pdfbox:3.0.5'
+
+	// --- Distributed locking for statutory deadline scans ---
+	implementation 'net.javacrumbs.shedlock:shedlock-spring:6.10.0'
+	implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:6.10.0'
+
+	// --- Lombok ---
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// --- Testing ---
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	// MockMvc auto-configuration moved out of spring-boot-test-autoconfigure in
+	// Boot 4; the modular test starter mirrors spring-boot-starter-webmvc and
+	// supplies @AutoConfigureMockMvc (org.springframework.boot.webmvc.test.autoconfigure).
+	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+	testImplementation 'org.springframework.security:spring-security-test'
+	testImplementation 'org.springframework.boot:spring-boot-testcontainers'
+	testImplementation 'org.testcontainers:junit-jupiter'
+	testImplementation 'org.testcontainers:postgresql'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.mapstruct:mapstruct-processor:1.6.3'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom 'org.testcontainers:testcontainers-bom:1.21.4'
+	}
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+
+	// Testcontainers Docker discovery. Docker Desktop on macOS exposes its socket
+	// under the user home (unix:///<home>/.docker/run/docker.sock) rather than the
+	// legacy /var/run/docker.sock, and the Gradle daemon does not inherit the
+	// shell environment, so point Testcontainers at the socket explicitly. An
+	// existing DOCKER_HOST in the environment still wins (CI overrides).
+	def dockerHost = System.getenv('DOCKER_HOST')
+	if (!dockerHost) {
+		def desktopSocket = new File(System.getProperty('user.home'), '.docker/run/docker.sock')
+		def socketFile = desktopSocket.exists() ? desktopSocket : new File('/var/run/docker.sock')
+		dockerHost = "unix://${socketFile.absolutePath}"
+	}
+	environment 'DOCKER_HOST', dockerHost
+	// Ryuk (the resource reaper) bind-mounts /var/run/docker.sock; tell it the real path.
+	environment 'TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE', '/var/run/docker.sock'
+	// The docker-java client bundled with older Testcontainers releases negotiates
+	// a default API version (1.32) that modern Docker Engines (>= 29, MinAPIVersion
+	// 1.44) reject with HTTP 400 — the primary fix is the Testcontainers 1.21.4 BOM
+	// above. This pin is a belt-and-braces cap within the engine's supported range,
+	// honoured by docker-java's DefaultDockerClientConfig; an env override wins on CI.
+	if (!System.getenv('DOCKER_API_VERSION')) {
+		environment 'DOCKER_API_VERSION', '1.44'
+	}
+}

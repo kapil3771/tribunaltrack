@@ -1,0 +1,3 @@
+package com.tribunaltrack.compensation.domain.event;
+import com.tribunaltrack.compensation.domain.vo.CompensationCaseType; import com.tribunaltrack.shared.event.DomainEvent; import com.tribunaltrack.shared.vo.Money;
+public final class CompensationComputedEvent extends DomainEvent {private final Long computationId,caseId;private final CompensationCaseType caseType;private final Money total;public CompensationComputedEvent(Long id,Long caseId,CompensationCaseType type,Money total){this.computationId=id;this.caseId=caseId;this.caseType=type;this.total=total;}public Long computationId(){return computationId;}public Long caseId(){return caseId;}public CompensationCaseType caseType(){return caseType;}public Money total(){return total;}}

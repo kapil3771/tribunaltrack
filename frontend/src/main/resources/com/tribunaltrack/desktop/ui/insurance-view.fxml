@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" styleClass="module-root" spacing="12">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Vehicle insurance" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addButton" text="Add policy…" onAction="#onAdd" styleClass="primary-button"/>
+        <Button fx:id="editButton" text="Update selected…" onAction="#onEdit" styleClass="secondary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label text="Policies registered for this case. Insurer accounts see only their assigned policy." wrapText="true" styleClass="module-hint"/>
+    <StackPane VBox.vgrow="ALWAYS">
+        <TableView fx:id="policyTable" styleClass="case-table">
+            <columns>
+                <TableColumn fx:id="numberColumn" text="Policy number" prefWidth="180"/>
+                <TableColumn fx:id="insurerColumn" text="Insurer" prefWidth="230"/>
+                <TableColumn fx:id="periodColumn" text="Coverage period" prefWidth="200"/>
+                <TableColumn fx:id="vehicleColumn" text="Vehicle" prefWidth="190"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="statePane" alignment="CENTER" spacing="12" styleClass="state-pane" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" wrapText="true" styleClass="state-message"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

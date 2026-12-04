@@ -1,0 +1,3 @@
+package com.tribunaltrack.workflow.api.dto;
+import com.tribunaltrack.workflow.domain.model.ExtensionRequest; import java.time.Instant; import java.time.LocalDate;
+public record ExtensionResponse(Long id,Long caseId,Long deadlineId,String milestone,LocalDate requestedDate,String justification,Long requestedBy,Instant requestedAt,String status,String decisionReason,Long decidedBy,Instant decidedAt){public static ExtensionResponse from(ExtensionRequest r){return new ExtensionResponse(r.id(),r.caseId(),r.deadlineId(),r.milestone().name(),r.requestedDate(),r.justification(),r.requestedBy(),r.requestedAt(),r.status().name(),r.decisionReason(),r.decidedBy(),r.decidedAt());}}

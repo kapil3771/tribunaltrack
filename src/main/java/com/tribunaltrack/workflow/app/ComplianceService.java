@@ -1,0 +1,4 @@
+package com.tribunaltrack.workflow.app;
+import com.tribunaltrack.caseregistry.app.CaseAccessService; import com.tribunaltrack.workflow.domain.model.ComplianceLog; import com.tribunaltrack.workflow.domain.repository.ComplianceLogRepository; import com.tribunaltrack.workflow.domain.vo.DelayStatus; import com.tribunaltrack.workflow.domain.vo.MilestoneType; import org.springframework.stereotype.Service; import org.springframework.transaction.annotation.Transactional;
+@Service public class ComplianceService { private final ComplianceLogRepository logs; private final CaseAccessService caseAccess; public ComplianceService(ComplianceLogRepository logs,CaseAccessService caseAccess){this.logs=logs;this.caseAccess=caseAccess;}
+ @Transactional public ComplianceLog record(Long caseId,MilestoneType milestone,String detail){caseAccess.requireCase(caseId);return logs.save(ComplianceLog.record(caseId,milestone,detail,DelayStatus.ON_TIME));}}

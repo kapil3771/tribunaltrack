@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Vehicles" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addButton" text="Add vehicle…" onAction="#onAdd" styleClass="primary-button"/>
+        <Button fx:id="editButton" text="Update selected…" onAction="#onEdit" styleClass="secondary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Capture vehicles and link their registered driver and owner. Only one vehicle may be flagged as offending."/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="vehicleTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity">
+            <columns>
+                <TableColumn fx:id="idColumn" text="Vehicle ID" prefWidth="90"/>
+                <TableColumn fx:id="registrationColumn" text="Registration Number" prefWidth="180"/>
+                <TableColumn fx:id="offendingColumn" text="Offending" prefWidth="100"/>
+                <TableColumn fx:id="driverColumn" text="Driver" prefWidth="180"/>
+                <TableColumn fx:id="ownerColumn" text="Owner" prefWidth="180"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

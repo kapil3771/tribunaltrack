@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Workflow &amp; Deadlines" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="requestExtensionButton" text="Request extension…" onAction="#onRequestExtension"
+                styleClass="secondary-button"/>
+        <Button fx:id="decideExtensionButton" text="Decide extension…" onAction="#onDecideExtension"
+                styleClass="secondary-button"/>
+        <Button fx:id="closeCaseButton" text="Close case…" onAction="#onCloseCase"
+                styleClass="secondary-button" visible="false" managed="false"/>
+        <Button fx:id="reviveCaseButton" text="Revive case…" onAction="#onReviveCase"
+                styleClass="secondary-button" visible="false" managed="false"/>
+        <Button fx:id="advanceButton" text="Advance workflow…" onAction="#onAdvance"
+                styleClass="primary-button"/>
+        <Button fx:id="milestoneButton" text="Record milestone…" onAction="#onRecordMilestone" styleClass="secondary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Statutory deadlines, workflow status and compliance history for this case. Actions available here depend on your permissions."/>
+    <Label fx:id="feedbackLabel" styleClass="status-label" wrapText="true"
+           visible="false" managed="false"/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <VBox fx:id="contentPane" spacing="14" maxWidth="Infinity" maxHeight="Infinity">
+            <HBox alignment="CENTER_LEFT" spacing="12">
+                <Label text="Current status" styleClass="field-label"/>
+                <Label fx:id="statusValue" styleClass="module-title"/>
+                <Label fx:id="statusChip" styleClass="status-chip"/>
+            </HBox>
+
+            <Label text="Statutory deadlines" styleClass="section-title"/>
+            <TableView fx:id="deadlineTable" styleClass="case-table" VBox.vgrow="ALWAYS"
+                       maxWidth="Infinity" maxHeight="Infinity">
+                <columns>
+                    <TableColumn fx:id="deadlineIdColumn" text="Deadline ID" prefWidth="90"/>
+                    <TableColumn fx:id="milestoneColumn" text="Milestone" prefWidth="180"/>
+                    <TableColumn fx:id="basisColumn" text="Basis" prefWidth="130"/>
+                    <TableColumn fx:id="legalReferenceColumn" text="Legal Reference" prefWidth="160"/>
+                    <TableColumn fx:id="originalDueColumn" text="Original Due" prefWidth="120"/>
+                    <TableColumn fx:id="dueColumn" text="Due Date" prefWidth="120"/>
+                    <TableColumn fx:id="actualColumn" text="Actual Date" prefWidth="120"/>
+                    <TableColumn fx:id="delayStatusColumn" text="Completion" prefWidth="130"/>
+                    <TableColumn fx:id="urgencyColumn" text="Urgency" prefWidth="100"/>
+                </columns>
+            </TableView>
+            <Label fx:id="deadlinesEmpty" styleClass="state-message" wrapText="true"
+                   visible="false" managed="false"
+                   text="No statutory deadlines have been recorded for this case yet."/>
+
+            <Label text="Compliance history" styleClass="section-title"/>
+            <TableView fx:id="complianceTable" styleClass="case-table" VBox.vgrow="ALWAYS"
+                       maxWidth="Infinity" maxHeight="Infinity">
+                <columns>
+                    <TableColumn fx:id="complianceIdColumn" text="ID" prefWidth="80"/>
+                    <TableColumn fx:id="complianceMilestoneColumn" text="Milestone" prefWidth="180"/>
+                    <TableColumn fx:id="complianceDelayStatusColumn" text="Delay Status" prefWidth="130"/>
+                    <TableColumn fx:id="complianceDetailColumn" text="Detail" prefWidth="320"/>
+                    <TableColumn fx:id="complianceRecordedAtColumn" text="Recorded At" prefWidth="170"/>
+                </columns>
+            </TableView>
+            <Label fx:id="complianceEmpty" styleClass="state-message" wrapText="true"
+                   visible="false" managed="false"
+                   text="No compliance history has been recorded for this case yet."/>
+
+            <Label text="Extension requests" styleClass="section-title"/>
+            <TableView fx:id="extensionTable" styleClass="case-table" VBox.vgrow="ALWAYS"
+                       maxWidth="Infinity" maxHeight="Infinity">
+                <columns>
+                    <TableColumn fx:id="extensionIdColumn" text="ID" prefWidth="70"/>
+                    <TableColumn fx:id="extensionMilestoneColumn" text="Milestone" prefWidth="140"/>
+                    <TableColumn fx:id="extensionRequestedDateColumn" text="Requested Date" prefWidth="130"/>
+                    <TableColumn fx:id="extensionStatusColumn" text="Status" prefWidth="110"/>
+                    <TableColumn fx:id="extensionJustificationColumn" text="Justification" prefWidth="280"/>
+                    <TableColumn fx:id="extensionDecisionColumn" text="Decision Reason" prefWidth="240"/>
+                </columns>
+            </TableView>
+            <Label fx:id="extensionsEmpty" styleClass="state-message" wrapText="true"
+                   visible="false" managed="false"
+                   text="No extension requests have been recorded for this case yet."/>
+        </VBox>
+
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

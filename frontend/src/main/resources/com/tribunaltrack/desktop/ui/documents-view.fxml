@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Documents" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ProgressIndicator fx:id="busyIndicator" prefWidth="18" prefHeight="18"
+                           visible="false" managed="false"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Read and write case documents. Allowed types: PDF, JPEG, PNG, MP4 (max 50 MB). Deletion and visibility changes are not available in this iteration."/>
+    <Label fx:id="feedbackLabel" styleClass="status-label" wrapText="true"
+           visible="false" managed="false"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="uploadButton" text="Upload Document…" onAction="#onUploadDocument"
+                styleClass="primary-button"/>
+        <Button fx:id="visibilityButton" text="Access scope…" onAction="#onVisibility" styleClass="secondary-button"/>
+        <Button fx:id="downloadLatestButton" text="Download Latest" onAction="#onDownloadLatest"
+                styleClass="secondary-button"/>
+        <Button fx:id="refreshDocumentsButton" text="Refresh" onAction="#onRefreshDocuments"
+                styleClass="secondary-button"/>
+    </HBox>
+
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="documentTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity"
+                   visible="false" managed="false">
+            <columns>
+                <TableColumn fx:id="docIdColumn" text="Document ID" prefWidth="100"/>
+                <TableColumn fx:id="titleColumn" text="Title" prefWidth="200"/>
+                <TableColumn fx:id="categoryColumn" text="Category" prefWidth="170"/>
+                <TableColumn fx:id="statusColumn" text="Status" prefWidth="100"/>
+                <TableColumn fx:id="latestVersionColumn" text="Latest Ver." prefWidth="90"/>
+                <TableColumn fx:id="visibilityColumn" text="Visibility" prefWidth="190"/>
+                <TableColumn fx:id="policyColumn" text="Policy ID" prefWidth="90"/>
+                <TableColumn fx:id="createdColumn" text="Created" prefWidth="150"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="documentsStatePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="documentsSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="documentsStateTitle" styleClass="state-title"/>
+            <Label fx:id="documentsStateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="documentsRetryButton" text="Retry" onAction="#onRetryDocuments"
+                    styleClass="primary-button" visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Version History" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="uploadVersionButton" text="Upload New Version…" onAction="#onUploadVersion"
+                styleClass="secondary-button"/>
+        <Button fx:id="downloadVersionButton" text="Download Selected Version" onAction="#onDownloadSelectedVersion"
+                styleClass="secondary-button"/>
+        <Button fx:id="refreshVersionsButton" text="Refresh Versions" onAction="#onRefreshVersions"
+                styleClass="secondary-button"/>
+    </HBox>
+
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="versionTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity"
+                   visible="false" managed="false">
+            <columns>
+                <TableColumn fx:id="versionColumn" text="Version" prefWidth="80"/>
+                <TableColumn fx:id="filenameColumn" text="Filename" prefWidth="200"/>
+                <TableColumn fx:id="mimeColumn" text="MIME Type" prefWidth="140"/>
+                <TableColumn fx:id="sizeColumn" text="Size" prefWidth="90"/>
+                <TableColumn fx:id="hashColumn" text="SHA-256" prefWidth="240"/>
+                <TableColumn fx:id="uploadedByColumn" text="Uploaded By" prefWidth="110"/>
+                <TableColumn fx:id="uploadedAtColumn" text="Uploaded At" prefWidth="150"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="versionsStatePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="versionsSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="versionsStateTitle" styleClass="state-title"/>
+            <Label fx:id="versionsStateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="versionsRetryButton" text="Retry" onAction="#onRetryVersions"
+                    styleClass="primary-button" visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

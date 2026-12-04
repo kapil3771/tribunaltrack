@@ -1,0 +1,156 @@
+spring:
+  application:
+    name: tribunaltrack
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tribunaltrack}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: tribunaltrack-pool
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN:5}
+      connection-timeout: 30000
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schema is owned by Flyway (checklist §1); Hibernate only validates it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+        format_sql: false
+    show-sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: false
+    validate-on-migrate: true
+
+  jackson:
+    default-property-inclusion: non_null
+    # Jackson 3 (Spring Boot 4) serialises dates as ISO-8601 by default; the
+    # Jackson-2 WRITE_DATES_AS_TIMESTAMPS feature was removed, so no override is
+    # needed here.
+
+server:
+  port: ${SERVER_PORT:${PORT:8080}}
+  # SEC-002: this application does NOT terminate TLS itself and ships no
+  # certificate/key material. Production HTTPS MUST be terminated at a reverse
+  # proxy or load balancer in front of it (see docs/DEPLOYMENT.md). When (and only
+  # when) it runs behind a trusted proxy that sets X-Forwarded-* headers, set
+  # SERVER_FORWARD_HEADERS_STRATEGY=framework so the app honours them; the proxy
+  # MUST strip any client-supplied X-Forwarded-* headers. The default `none`
+  # leaves request handling unchanged and is correct for local development.
+  forward-headers-strategy: ${SERVER_FORWARD_HEADERS_STRATEGY:none}
+  error:
+    # Errors are produced as RFC 7807 by GlobalExceptionHandler (checklist §17);
+    # suppress the default whitelabel detail leakage.
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+
+security:
+  jwt:
+    # RS256 asymmetric keys (Blueprint §9). Key material is supplied from the
+    # environment — no secrets are shipped in source (checklist §3). Point these
+    # at PEM resources: classpath:, file:, or an absolute file path.
+    issuer: ${JWT_ISSUER:tribunaltrack}
+    access-token-ttl: ${JWT_ACCESS_TTL:PT15M}
+    refresh-token-ttl: ${JWT_REFRESH_TTL:P7D}
+    private-key-location: ${JWT_PRIVATE_KEY_LOCATION}
+    public-key-location: ${JWT_PUBLIC_KEY_LOCATION}
+  identity:
+    # SEC-005: password policy, brute-force lockout and login rate limiting.
+    # Values are environment-overridable; defaults are safe for local development
+    # (they are policy, not secrets). Lockout is temporary and auto-expiring so an
+    # attacker cannot permanently deny a legitimate account.
+    password-policy:
+      min-length: ${PASSWORD_MIN_LENGTH:10}
+      max-length: ${PASSWORD_MAX_LENGTH:128}
+      require-upper: ${PASSWORD_REQUIRE_UPPER:false}
+      require-lower: ${PASSWORD_REQUIRE_LOWER:true}
+      require-digit: ${PASSWORD_REQUIRE_DIGIT:true}
+      require-special: ${PASSWORD_REQUIRE_SPECIAL:true}
+    lockout:
+      max-failed-attempts: ${LOCKOUT_MAX_FAILED_ATTEMPTS:5}
+      lock-duration: ${LOCKOUT_DURATION:PT15M}
+    rate-limit:
+      # In-process burst limiter (per caller+username). The durable lockout above
+      # is the primary, multi-instance-safe control; also limit at the proxy.
+      enabled: ${LOGIN_RATE_LIMIT_ENABLED:true}
+      max-attempts: ${LOGIN_RATE_LIMIT_MAX_ATTEMPTS:20}
+      window: ${LOGIN_RATE_LIMIT_WINDOW:PT1M}
+
+  pii:
+    # SEC-001: application-level encryption of PII at rest (AES-256-GCM). The key
+    # is a Base64-encoded 32-byte value supplied from the environment — never
+    # committed, logged, or stored in the database. Startup fails if it is absent
+    # or malformed; there is no plaintext fallback.
+    encryption-key: ${PII_ENCRYPTION_KEY}
+    # One-off legacy migration: set true for a single run to re-encrypt existing
+    # plaintext person PII, then remove it. Disabled by default.
+    backfill-on-startup: ${PII_BACKFILL_ON_STARTUP:false}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+notification:
+  websocket:
+    # Comma-separated origin patterns allowed to open the STOMP handshake
+    # (Blueprint §11/§15 origin restriction). No wildcard is shipped; override
+    # per environment.
+    allowed-origin-patterns: ${NOTIFICATION_WS_ALLOWED_ORIGINS:http://localhost:8080}
+
+logging:
+  level:
+    root: INFO
+    com.tribunaltrack: INFO
+
+app:
+  documents:
+    storage:
+      # Object-storage adapter selection (mutually exclusive).
+      # `memory` (default) is non-durable: bytes live only for the process
+      # lifetime, so it is intended for tests and local development.
+      # `filesystem` persists bytes beneath a backed-up `root` directory.
+      # `postgresql` persists bytes in the same database as document metadata.
+      # See docs/SHARED_DEPLOYMENT.md before changing storage for an existing database.
+      type: ${DOCUMENT_STORAGE_TYPE:memory}
+      root: ${DOCUMENT_STORAGE_ROOT:data/documents}
+  bootstrap:
+    # Development-only initial-user bootstrap (activated only under the `dev`
+    # Spring profile). Disabled by default; credentials MUST come from the
+    # environment. Never enable in production — the default profile has no
+    # bootstrap bean, and even under `dev` a blank username/password creates
+    # no account.
+    initial-user:
+      enabled: ${BOOTSTRAP_INITIAL_USER_ENABLED:false}
+      username: ${BOOTSTRAP_INITIAL_USER_USERNAME:}
+      password: ${BOOTSTRAP_INITIAL_USER_PASSWORD:}
+      role: ${BOOTSTRAP_INITIAL_USER_ROLE:ADMIN}
+      display-name: ${BOOTSTRAP_INITIAL_USER_DISPLAY_NAME:}
+      email: ${BOOTSTRAP_INITIAL_USER_EMAIL:}

@@ -1,0 +1,3 @@
+package com.tribunaltrack.compensation.app;
+import com.tribunaltrack.compensation.domain.model.*; import com.tribunaltrack.compensation.domain.vo.*; import com.tribunaltrack.shared.vo.Money; import java.util.*; import org.springframework.stereotype.Service;
+@Service public class InjuryCompensationCalculator {public CompensationComputation calculate(Long caseId,Long victimId,Map<CompensationHead,Money> heads){if(heads==null||heads.isEmpty())throw new IllegalArgumentException("Injury compensation heads are required");return CompensationComputation.calculate(caseId,victimId,CompensationCaseType.INJURY,heads.entrySet().stream().filter(e->e.getKey()!=CompensationHead.TOTAL).map(e->new CompensationLineItem(e.getKey(),e.getValue())).toList());}}
