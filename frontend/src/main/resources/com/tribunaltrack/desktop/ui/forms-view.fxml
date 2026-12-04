@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Statutory Forms" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ProgressIndicator fx:id="busyIndicator" prefWidth="18" prefHeight="18"
+                           visible="false" managed="false"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Guided injury forms capture key particulars and link signed source documents. Submitted fields and PDFs remain immutable. Copies are recorded in the application; external copies remain pending."/>
+    <Label fx:id="feedbackLabel" styleClass="status-label" wrapText="true"
+           visible="false" managed="false"/>
+
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <Button fx:id="submitButton" text="Capture injury form…" onAction="#onSubmitForm" styleClass="primary-button"/>
+        <Button fx:id="viewContentButton" text="View submitted fields…" onAction="#onViewContent" styleClass="secondary-button"/>
+        <Button fx:id="legacySubmitButton" text="Other forms (advanced)…" onAction="#onLegacySubmit" styleClass="secondary-button"/>
+        <Button fx:id="savePdfButton" text="Save PDF…" onAction="#onSavePdf" styleClass="secondary-button"/>
+        <Button fx:id="refreshFormsButton" text="Refresh" onAction="#onRefreshForms" styleClass="secondary-button"/>
+    </HBox>
+
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="formTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity"
+                   visible="false" managed="false">
+            <columns>
+                <TableColumn fx:id="submissionIdColumn" text="Submission ID" prefWidth="110"/>
+                <TableColumn fx:id="formNumberColumn" text="Form" prefWidth="80"/>
+                <TableColumn fx:id="statusColumn" text="Status" prefWidth="120"/>
+                <TableColumn fx:id="submittedByColumn" text="Submitted By" prefWidth="120"/>
+                <TableColumn fx:id="submittedAtColumn" text="Submitted At" prefWidth="170"/>
+                <TableColumn fx:id="lockedAtColumn" text="Locked At" prefWidth="170"/>
+                <TableColumn fx:id="policyColumn" text="Policy ID" prefWidth="100"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="listStatePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="listSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="listStateTitle" styleClass="state-title"/>
+            <Label fx:id="listStateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="listRetryButton" text="Retry" onAction="#onRetryForms" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+
+    <Separator/>
+    <Label text="Submission Detail (read-only)" styleClass="section-title"/>
+
+    <StackPane maxWidth="Infinity">
+        <VBox fx:id="detailPane" styleClass="panel" spacing="12" maxWidth="Infinity"
+              visible="false" managed="false">
+            <GridPane hgap="28" vgap="10">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="170" prefWidth="180"/>
+                    <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                </columnConstraints>
+                <Label text="Submission ID" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <Label fx:id="detailIdValue" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Form" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <Label fx:id="detailFormNumberValue" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Status" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <Label fx:id="detailStatusValue" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Submitted By" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <Label fx:id="detailSubmittedByValue" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Submitted At" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <Label fx:id="detailSubmittedAtValue" styleClass="field-value" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Locked At" styleClass="field-label" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <Label fx:id="detailLockedAtValue" styleClass="field-value" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Insurance Policy ID" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                <Label fx:id="detailPolicyValue" styleClass="field-value" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+            </GridPane>
+        </VBox>
+        <VBox fx:id="detailStatePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="detailSpinner" prefWidth="28" prefHeight="28"/>
+            <Label fx:id="detailStateTitle" styleClass="state-title"/>
+            <Label fx:id="detailStateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="detailRetryButton" text="Retry" onAction="#onRetryDetail" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+
+    <VBox fx:id="copiesSection" spacing="10" maxWidth="Infinity" visible="false" managed="false">
+        <Separator/>
+        <HBox alignment="CENTER_LEFT" spacing="10">
+            <Label text="Statutory Form Copies" styleClass="section-title"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button fx:id="routeCopyButton" text="Record copy…" onAction="#onRouteCopy"
+                    styleClass="secondary-button" visible="false" managed="false"/>
+            <Button fx:id="acknowledgeCopyButton" text="Acknowledge" onAction="#onAcknowledgeCopy"
+                    styleClass="secondary-button"/>
+            <Button fx:id="refreshCopiesButton" text="Refresh copies" onAction="#onRefreshCopies"
+                    styleClass="secondary-button"/>
+        </HBox>
+        <Label styleClass="module-hint" wrapText="true"
+               text="Copies recorded against the selected submission. Internal copies go to an authenticated user; external statutory recipients have no delivery channel yet. Receiving or holding a copy never grants submit or edit rights."/>
+        <StackPane maxWidth="Infinity">
+            <TableView fx:id="copyTable" styleClass="case-table" maxWidth="Infinity"
+                       visible="false" managed="false">
+                <columns>
+                    <TableColumn fx:id="copyKindColumn" text="Kind" prefWidth="130"/>
+                    <TableColumn fx:id="copyRecipientColumn" text="Recipient" prefWidth="240"/>
+                    <TableColumn fx:id="copyStatusColumn" text="Status" prefWidth="140"/>
+                    <TableColumn fx:id="copyDeliveredColumn" text="Delivered" prefWidth="170"/>
+                    <TableColumn fx:id="copyAcknowledgedColumn" text="Acknowledged" prefWidth="170"/>
+                </columns>
+            </TableView>
+            <VBox fx:id="copiesStatePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+                  maxWidth="Infinity" visible="false" managed="false">
+                <ProgressIndicator fx:id="copiesSpinner" prefWidth="28" prefHeight="28"/>
+                <Label fx:id="copiesStateTitle" styleClass="state-title"/>
+                <Label fx:id="copiesStateMessage" styleClass="state-message" wrapText="true"/>
+                <Button fx:id="copiesRetryButton" text="Retry" onAction="#onRefreshCopies"
+                        styleClass="primary-button" visible="false" managed="false"/>
+            </VBox>
+        </StackPane>
+    </VBox>
+</VBox>

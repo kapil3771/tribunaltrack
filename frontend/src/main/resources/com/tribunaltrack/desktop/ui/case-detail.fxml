@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="14" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="12">
+        <Button text="← Back to Cases" onAction="#onBack" styleClass="link-button"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TabPane fx:id="detailTabs" styleClass="detail-tabs" tabClosingPolicy="UNAVAILABLE"
+                 maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <tabs>
+                <Tab fx:id="towerTab" text="Control Tower"/>
+                <Tab fx:id="caseDetailsTab" text="Case Details">
+                    <content>
+                        <VBox fx:id="detailPane" styleClass="panel" spacing="16" maxWidth="Infinity">
+                            <HBox alignment="CENTER_LEFT" spacing="12">
+                                <Label fx:id="detailTitle" styleClass="module-title"/>
+                                <Label fx:id="statusChip" styleClass="status-chip"/>
+                            </HBox>
+                            <Label text="Case workspace. Record parties, vehicles, investigation and evidence, then submit forms and review the handoff."
+                                   styleClass="module-hint" wrapText="true"/>
+                            <Separator/>
+                            <GridPane hgap="28" vgap="12">
+                                <columnConstraints>
+                                    <ColumnConstraints minWidth="170" prefWidth="180"/>
+                                    <ColumnConstraints minWidth="240" hgrow="ALWAYS"/>
+                                </columnConstraints>
+
+                                <Label text="Case ID" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                                <Label fx:id="idValue" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+
+                                <Label text="FIR Number" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                                <Label fx:id="firValue" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+
+                                <Label text="FIR Date" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                                <Label fx:id="firDateValue" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+
+                                <Label text="Police Station" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                                <Label fx:id="stationValue" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+
+                                <Label text="Police Section" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                                <Label fx:id="sectionValue" styleClass="field-value" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+
+                                <Label text="Accident Date" styleClass="field-label" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                                <Label fx:id="accidentDateValue" styleClass="field-value" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+
+                                <Label text="Accident Time" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                                <Label fx:id="accidentTimeValue" styleClass="field-value" GridPane.rowIndex="6" GridPane.columnIndex="1"/>
+
+                                <Label text="Accident Place" styleClass="field-label" GridPane.rowIndex="7" GridPane.columnIndex="0"/>
+                                <Label fx:id="placeValue" styleClass="field-value" wrapText="true" GridPane.rowIndex="7" GridPane.columnIndex="1"/>
+
+                                <Label text="Nature of Accident" styleClass="field-label" GridPane.rowIndex="8" GridPane.columnIndex="0"/>
+                                <Label fx:id="natureValue" styleClass="field-value" GridPane.rowIndex="8" GridPane.columnIndex="1"/>
+                            </GridPane>
+                        </VBox>
+                    </content>
+                </Tab>
+                <Tab fx:id="participantsTab" text="Participants"/>
+                <Tab fx:id="vehiclesTab" text="Vehicles"/>
+                <Tab fx:id="insuranceTab" text="Insurance"/>
+                <Tab fx:id="accidentDetailsTab" text="Accident Details"/>
+                <Tab fx:id="mechanicalInspectionsTab" text="Mechanical Inspections"/>
+                <Tab fx:id="sitePlanTab" text="Site Plan"/>
+                <Tab fx:id="treatmentsTab" text="Treatments"/>
+                <Tab fx:id="verificationTab" text="Verification"/>
+                <Tab fx:id="documentsTab" text="Documents"/>
+                <Tab fx:id="formsTab" text="Forms"/>
+                <Tab fx:id="workflowTab" text="Workflow &amp; Deadlines"/>
+                <Tab fx:id="proceedingsTab" text="Tribunal proceedings"/>
+                <Tab fx:id="compensationTab" text="Compensation &amp; Awards"/>
+            </tabs>
+        </TabPane>
+
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="34" prefHeight="34"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRefresh" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

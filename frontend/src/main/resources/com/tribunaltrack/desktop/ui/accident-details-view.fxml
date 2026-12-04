@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Accident Details" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="editButton" text="Capture / update…" onAction="#onEdit" styleClass="primary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Record accident circumstances and classification. Saved details reload here; upload source evidence in Documents."/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <VBox fx:id="detailPane" styleClass="panel" spacing="16" maxWidth="Infinity"
+              maxHeight="Infinity" visible="false" managed="false">
+            <GridPane hgap="26" vgap="12">
+                <columnConstraints>
+                    <ColumnConstraints minWidth="140" prefWidth="150"/>
+                    <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                    <ColumnConstraints minWidth="140" prefWidth="150"/>
+                    <ColumnConstraints minWidth="200" hgrow="ALWAYS"/>
+                </columnConstraints>
+
+                <Label text="Detail ID" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                <Label fx:id="idValue" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                <Label text="Severity" styleClass="field-label" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                <Label fx:id="severityValue" styleClass="field-value" GridPane.rowIndex="0" GridPane.columnIndex="3"/>
+
+                <Label text="Collision Type" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                <Label fx:id="collisionTypeValue" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                <Label text="Collision Nature" styleClass="field-label" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                <Label fx:id="collisionNatureValue" styleClass="field-value" GridPane.rowIndex="1" GridPane.columnIndex="3"/>
+
+                <Label text="Weather Condition" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                <Label fx:id="weatherValue" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+                <Label text="Light Condition" styleClass="field-label" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+                <Label fx:id="lightValue" styleClass="field-value" GridPane.rowIndex="2" GridPane.columnIndex="3"/>
+
+                <Label text="Visibility" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
+                <Label fx:id="visibilityValue" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+                <Label text="Road Classification" styleClass="field-label" GridPane.rowIndex="3" GridPane.columnIndex="2"/>
+                <Label fx:id="roadClassValue" styleClass="field-value" GridPane.rowIndex="3" GridPane.columnIndex="3"/>
+
+                <Label text="Accident Spot" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="0"/>
+                <Label fx:id="spotValue" styleClass="field-value" GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+                <Label text="Local Body" styleClass="field-label" GridPane.rowIndex="4" GridPane.columnIndex="2"/>
+                <Label fx:id="localBodyValue" styleClass="field-value" GridPane.rowIndex="4" GridPane.columnIndex="3"/>
+
+                <Label text="Load Condition 1" styleClass="field-label" GridPane.rowIndex="5" GridPane.columnIndex="0"/>
+                <Label fx:id="load1Value" styleClass="field-value" GridPane.rowIndex="5" GridPane.columnIndex="1"/>
+                <Label text="Load Condition 2" styleClass="field-label" GridPane.rowIndex="5" GridPane.columnIndex="2"/>
+                <Label fx:id="load2Value" styleClass="field-value" GridPane.rowIndex="5" GridPane.columnIndex="3"/>
+
+                <Label text="Initial Observation" styleClass="field-label" GridPane.rowIndex="6" GridPane.columnIndex="0"/>
+                <Label fx:id="observationValue" styleClass="field-value" wrapText="true"
+                       maxWidth="Infinity" GridPane.rowIndex="6" GridPane.columnIndex="1"
+                       GridPane.columnSpan="3"/>
+            </GridPane>
+        </VBox>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

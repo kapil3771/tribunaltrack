@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Participants &amp; Stakeholders" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="registerStakeholderButton" text="Register stakeholder…"
+                onAction="#onRegisterStakeholder" styleClass="secondary-button"
+                visible="false" managed="false"/>
+        <Button fx:id="verifyStakeholderButton" text="Verify selected…"
+                onAction="#onVerifyStakeholder" styleClass="secondary-button"
+                visible="false" managed="false"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+        <Button fx:id="correctStakeholderButton" text="Correct details…" onAction="#onCorrectStakeholder" styleClass="secondary-button"/>
+        <Button fx:id="addRoleButton" text="Add role…" onAction="#onAddRole" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Persons recorded on this case and the stakeholder roles they hold."/>
+    <Label fx:id="feedbackLabel" styleClass="status-label" wrapText="true" visible="false" managed="false"/>
+    <Label fx:id="ownerAmbiguityLabel" styleClass="status-label,status-error" wrapText="true"
+           visible="false" managed="false"
+           text="This case has multiple existing Owner records. Ask the investigating officer or registry to review the discrepancy. Existing records are retained; additional Owner registration, assignment and activation are blocked."/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="participantTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity">
+            <columns>
+                <TableColumn fx:id="nameColumn" text="Name" prefWidth="170"/>
+                <TableColumn fx:id="rolesColumn" text="Role(s)" prefWidth="160"/>
+                <TableColumn fx:id="mobileColumn" text="Mobile" prefWidth="130"/>
+                <TableColumn fx:id="emailColumn" text="Email" prefWidth="180"/>
+                <TableColumn fx:id="addressColumn" text="Address" prefWidth="200"/>
+                <TableColumn fx:id="aadhaarColumn" text="Aadhaar (masked)" prefWidth="140"/>
+                <TableColumn fx:id="panColumn" text="PAN" prefWidth="120"/>
+                <TableColumn fx:id="verificationColumn" text="Verification" prefWidth="120"/>
+                <TableColumn fx:id="verifiedAtColumn" text="Verified At" prefWidth="160"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+
+    <Separator/>
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Case Access Assignments" styleClass="section-title"/>
+        <Button fx:id="revokeParticipantButton" text="Revoke selected…" onAction="#onRevokeParticipant" styleClass="secondary-button"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="assignParticipantButton" text="Assign participant…"
+                onAction="#onAssignParticipant" styleClass="secondary-button"
+                visible="false" managed="false"/>
+        <Button fx:id="provisionAccountButton" text="Provision account…"
+                onAction="#onProvisionAccount" styleClass="secondary-button"
+                visible="false" managed="false"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Owner, Claimant, Insurance Officer and SLSA accounts assigned to this case. Insurance Officer access is limited to the associated policy."/>
+    <TableView fx:id="assignmentTable" styleClass="case-table" maxWidth="Infinity"
+               prefHeight="170" visible="false" managed="false">
+        <columns>
+            <TableColumn fx:id="assignedUserColumn" text="User" prefWidth="130"/>
+            <TableColumn fx:id="assignedRoleColumn" text="Participant Role" prefWidth="160"/>
+            <TableColumn fx:id="assignedStakeholderColumn" text="Stakeholder Record" prefWidth="180"/>
+            <TableColumn fx:id="assignedVerifiedColumn" text="Verified" prefWidth="110"/>
+            <TableColumn fx:id="assignedAtColumn" text="Assigned At" prefWidth="180"/>
+            <TableColumn fx:id="assignedStateColumn" text="State" prefWidth="120"/>
+        </columns>
+    </TableView>
+</VBox>

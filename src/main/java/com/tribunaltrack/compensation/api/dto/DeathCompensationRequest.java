@@ -1,0 +1,3 @@
+package com.tribunaltrack.compensation.api.dto;
+import jakarta.validation.constraints.*; import java.math.BigDecimal;
+public record DeathCompensationRequest(@NotNull @DecimalMin("0.00") BigDecimal monthlyIncome,@Min(0) int age,@NotNull @DecimalMin("0.00") BigDecimal futureProspectsRate,@NotNull @DecimalMin("0.00") BigDecimal personalExpenseRate,@NotNull @DecimalMin("0.00") BigDecimal medicalExpenses,@NotNull @DecimalMin("0.00") BigDecimal consortium,@NotNull @DecimalMin("0.00") BigDecimal loveAndAffection,@NotNull @DecimalMin("0.00") BigDecimal lossOfEstate,@NotNull @DecimalMin("0.00") BigDecimal funeralExpenses){}

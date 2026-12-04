@@ -1,0 +1,3 @@
+package com.tribunaltrack.compensation.infra.persistence;
+import com.tribunaltrack.shared.persistence.BaseEntity; import jakarta.persistence.*; import java.math.BigDecimal; import java.time.LocalDate;
+@Entity @Table(name="award_register_entries") public class AwardRegisterJpaEntity extends BaseEntity { @Column(name="award_id",nullable=false,unique=true) Long awardId; @Column(name="entry_date",nullable=false) LocalDate entryDate; @Column(name="register_page_no",nullable=false,length=50) String registerPageNo; @Column(name="award_amount",nullable=false,precision=19,scale=2) BigDecimal awardAmount; }

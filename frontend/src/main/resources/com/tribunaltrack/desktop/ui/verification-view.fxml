@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" styleClass="module-root" spacing="12">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Investigation verification" styleClass="section-title"/><Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="addButton" text="Record findings…" onAction="#onAdd" styleClass="primary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label text="Record licence and vehicle checks with their evidence sources. External verification is performed by staff; no integration is claimed." styleClass="module-hint" wrapText="true"/>
+    <Label fx:id="feedbackLabel" wrapText="true" styleClass="status-label"/>
+    <TableView fx:id="verificationTable" VBox.vgrow="ALWAYS" styleClass="case-table">
+        <columns>
+            <TableColumn fx:id="vehicleColumn" text="Vehicle" prefWidth="150"/>
+            <TableColumn fx:id="licenceColumn" text="Licence verified" prefWidth="140"/>
+            <TableColumn fx:id="licenceRemarksColumn" text="Licence findings" prefWidth="270"/>
+            <TableColumn fx:id="fitnessColumn" text="Permit / fitness verified" prefWidth="170"/>
+            <TableColumn fx:id="fitnessRemarksColumn" text="Permit / fitness findings" prefWidth="270"/>
+        </columns>
+    </TableView>
+</VBox>

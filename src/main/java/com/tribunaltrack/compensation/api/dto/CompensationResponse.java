@@ -1,0 +1,3 @@
+package com.tribunaltrack.compensation.api.dto;
+import com.tribunaltrack.compensation.domain.model.*; import java.time.Instant; import java.util.Map; import java.util.stream.Collectors;
+public record CompensationResponse(Long id,Long caseId,Long victimPersonId,String caseType,Map<String,String> items,String total,Instant calculatedAt,boolean finalized,InjuryScenario scenario){public static CompensationResponse from(CompensationComputation c){return new CompensationResponse(c.id(),c.caseId(),c.victimPersonId(),c.caseType().name(),c.items().stream().collect(Collectors.toMap(i->i.head().name(),i->i.amount().amount().toPlainString())),c.total().amount().toPlainString(),c.calculatedAt(),c.finalized(),c.scenario());}}

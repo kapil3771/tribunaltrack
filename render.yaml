@@ -1,0 +1,34 @@
+services:
+  - type: web
+    name: tribunaltrack-api
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: PII_ENCRYPTION_KEY
+        sync: false
+      - key: JWT_PRIVATE_KEY_LOCATION
+        value: file:/etc/secrets/jwt-private.pem
+      - key: JWT_PUBLIC_KEY_LOCATION
+        value: file:/etc/secrets/jwt-public.pem
+      - key: DOCUMENT_STORAGE_TYPE
+        value: postgresql
+      - key: DB_POOL_MAX
+        value: '5'
+      - key: DB_POOL_MIN
+        value: '0'
+      - key: JAVA_OPTS
+        value: -Xmx256m -XX:ActiveProcessorCount=2 -XX:+ExitOnOutOfMemoryError
+      - key: NOTIFICATION_DELIVERY_RELAY_CRON
+        value: '0 */10 * * * *'
+      - key: SPRINGDOC_API_DOCS_ENABLED
+        value: 'false'
+      - key: SPRINGDOC_SWAGGER_UI_ENABLED
+        value: 'false'

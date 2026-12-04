@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="12" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Treatments" styleClass="section-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="hospitalButton" text="Register hospital…" onAction="#onHospital" styleClass="secondary-button"/>
+        <Button fx:id="addButton" text="Record treatment…" onAction="#onAdd" styleClass="primary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Record injury, treatment and discharge details. Each save adds a record and preserves earlier treatment history."/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="treatmentTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity">
+            <columns>
+                <TableColumn fx:id="idColumn" text="Treatment ID" prefWidth="100"/>
+                <TableColumn fx:id="personColumn" text="Person ID" prefWidth="90"/>
+                <TableColumn fx:id="hospitalColumn" text="Hospital ID" prefWidth="90"/>
+                <TableColumn fx:id="patientTypeColumn" text="Patient Type" prefWidth="120"/>
+                <TableColumn fx:id="patientNameColumn" text="Patient Name" prefWidth="150"/>
+                <TableColumn fx:id="patientAgeColumn" text="Age" prefWidth="60"/>
+                <TableColumn fx:id="genderColumn" text="Gender" prefWidth="90"/>
+                <TableColumn fx:id="accidentRegisterColumn" text="Accident Reg. No." prefWidth="150"/>
+                <TableColumn fx:id="injurySeverityColumn" text="Injury Severity" prefWidth="130"/>
+                <TableColumn fx:id="treatmentDateColumn" text="Treatment Date" prefWidth="120"/>
+                <TableColumn fx:id="doctorColumn" text="Doctor" prefWidth="150"/>
+                <TableColumn fx:id="doctorRegColumn" text="Doctor Reg. No." prefWidth="140"/>
+                <TableColumn fx:id="admissionColumn" text="Condition at Admission" prefWidth="180"/>
+                <TableColumn fx:id="treatmentGivenColumn" text="Treatment Given" prefWidth="180"/>
+                <TableColumn fx:id="dischargeColumn" text="Condition at Discharge" prefWidth="180"/>
+                <TableColumn fx:id="dischargeAdviceColumn" text="Discharge Advice" prefWidth="180"/>
+                <TableColumn fx:id="injuryHistoryColumn" text="Injury History" prefWidth="180"/>
+                <TableColumn fx:id="injuryDetailsColumn" text="Injury Details" prefWidth="180"/>
+                <TableColumn fx:id="clinicalFindingsColumn" text="Clinical Findings (JSON)" prefWidth="200"/>
+                <TableColumn fx:id="remarksColumn" text="Remarks" prefWidth="160"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="32" prefHeight="32"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>

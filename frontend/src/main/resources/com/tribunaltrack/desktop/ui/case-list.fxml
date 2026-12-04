@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ProgressIndicator?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+      styleClass="module-root" spacing="14" maxWidth="Infinity" maxHeight="Infinity">
+    <HBox alignment="CENTER_LEFT" spacing="10">
+        <Label text="Case Registry" styleClass="module-title"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="summaryLabel" styleClass="module-subtitle"/>
+    </HBox>
+    <Label styleClass="module-hint" wrapText="true"
+           text="Search the loaded register by case id, FIR number, police station, section, accident place, nature or status. The backend returns the full list, so filtering is applied on the client."/>
+    <HBox spacing="10" alignment="CENTER_LEFT">
+        <TextField fx:id="searchField" promptText="Search cases…" styleClass="text-input" prefWidth="380"/>
+        <ComboBox fx:id="statusFilter" styleClass="combo-input" prefWidth="190" promptText="Status"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button fx:id="newCaseButton" text="New Case…" onAction="#onNewCase" styleClass="primary-button"/>
+        <Button fx:id="refreshButton" text="Refresh" onAction="#onRefresh" styleClass="secondary-button"/>
+        <Button fx:id="openButton" text="Open case" onAction="#onOpenSelected"
+                styleClass="primary-button" disable="true"/>
+    </HBox>
+    <Label fx:id="feedbackLabel" styleClass="status-label" wrapText="true"
+           visible="false" managed="false"/>
+    <StackPane VBox.vgrow="ALWAYS" maxWidth="Infinity" maxHeight="Infinity">
+        <TableView fx:id="caseTable" styleClass="case-table" maxWidth="Infinity" maxHeight="Infinity">
+            <columns>
+                <TableColumn fx:id="idColumn" text="Case ID" prefWidth="80"/>
+                <TableColumn fx:id="firColumn" text="FIR Number" prefWidth="150"/>
+                <TableColumn fx:id="firDateColumn" text="FIR Date" prefWidth="110"/>
+                <TableColumn fx:id="stationColumn" text="Police Station" prefWidth="170"/>
+                <TableColumn fx:id="sectionColumn" text="Section" prefWidth="110"/>
+                <TableColumn fx:id="accidentDateColumn" text="Accident Date" prefWidth="120"/>
+                <TableColumn fx:id="natureColumn" text="Nature of Accident" prefWidth="160"/>
+                <TableColumn fx:id="statusColumn" text="Status" prefWidth="150"/>
+            </columns>
+        </TableView>
+        <VBox fx:id="statePane" styleClass="state-pane" alignment="CENTER" spacing="12"
+              maxWidth="Infinity" maxHeight="Infinity" visible="false" managed="false">
+            <ProgressIndicator fx:id="stateSpinner" prefWidth="34" prefHeight="34"/>
+            <Label fx:id="stateTitle" styleClass="state-title"/>
+            <Label fx:id="stateMessage" styleClass="state-message" wrapText="true"/>
+            <Button fx:id="retryButton" text="Retry" onAction="#onRetry" styleClass="primary-button"
+                    visible="false" managed="false"/>
+        </VBox>
+    </StackPane>
+</VBox>
