@@ -1,0 +1,57 @@
+name: Publish desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: Run ID of a successful tagged Desktop packages build
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify tagged build
+        id: build
+        env:
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+        shell: bash
+        run: |
+          [[ "$BUILD_RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GH_REPO/actions/runs/$BUILD_RUN_ID")
+          jq -e '.event == "push" and .conclusion == "success" and
+            (.path | split("@")[0] == ".github/workflows/desktop-packages.yml")' <<< "$run"
+          tag=$(jq -er '.head_branch | select(test("^desktop-v[0-9]+\\.[0-9]+\\.[0-9]+$"))' <<< "$run")
+          tag_commit=$(gh api "repos/$GH_REPO/commits/$tag" --jq '.sha')
+          test "$tag_commit" = "$(jq -r '.head_sha' <<< "$run")"
+          printf 'tag=%s\nversion=%s\n' "$tag" "${tag#desktop-v}" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ inputs.build_run_id }}
+          pattern: TribunalTrack-*
+          path: installers
+      - name: Verify and publish installers
+        env:
+          TAG: ${{ steps.build.outputs.tag }}
+          VERSION: ${{ steps.build.outputs.version }}
+        shell: bash
+        run: |
+          windows="installers/TribunalTrack-windows-x64/TribunalTrack-$VERSION-windows-x64.exe"
+          mac_arm="installers/TribunalTrack-macos-arm64/TribunalTrack-$VERSION-macos-arm64.dmg"
+          mac_intel="installers/TribunalTrack-macos-x64/TribunalTrack-$VERSION-macos-x64.dmg"
+          file -b "$windows" | grep -q '^PE32'
+          hdiutil verify "$mac_arm"
+          hdiutil verify "$mac_intel"
+          gh release create "$TAG" "$windows" "$mac_arm" "$mac_intel" --verify-tag \
+            --title "TribunalTrack Desktop $VERSION" \
+            --notes 'Choose the Windows x64 installer or the macOS disk image for Apple Silicon or Intel. Each package bundles Java and connects to the hosted TribunalTrack API on Render. Sign in with an account issued by the deployment administrator.'
