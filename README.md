@@ -35,6 +35,8 @@ On Windows, run `gradlew.bat run`. Open **Server settings…** on the sign-in sc
 
 ## Team
 
-- [Kapil Pravin Marathe (@kapil3771)](https://github.com/kapil3771)
-- [@rohitaoswal](https://github.com/rohitaoswal)
-- [@Mahima1485](https://github.com/Mahima1485)
+| Team member | Contribution |
+| --- | --- |
+| [Kapil Pravin Marathe (@kapil3771)](https://github.com/kapil3771) | Spring Boot backend |
+| [@rohitaoswal](https://github.com/rohitaoswal) | JavaFX desktop frontend |
+| [@Mahima1485](https://github.com/Mahima1485) | Desktop builds |
