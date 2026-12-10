@@ -12,6 +12,16 @@ java {
     }
 }
 
+// Source files contain en/em dashes, ellipses and rupee signs. Pin the compiler encoding
+// so Windows builds do not silently transcode UTF-8 literals as windows-1252.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    systemProperty 'file.encoding', 'UTF-8'
+}
+
 repositories {
     mavenCentral()
 }
@@ -75,18 +85,24 @@ tasks.named('jar') {
 // ---------------------------------------------------------------------------
 // Native packaging via the JDK's jpackage tool.
 //
-//   ./gradlew jpackage                 -> self-contained app image for this OS
-//   ./gradlew jpackage -PjpackageType=exe  -> installer .exe (Windows: requires WiX 3.x+)
+//   ./gradlew jpackage                        -> self-contained app image for this OS
+//   ./gradlew jpackage -PjpackageType=dmg     -> macOS .dmg installer
+//   ./gradlew jpackage -PjpackageType=exe     -> Windows .exe installer (requires WiX 3.x)
+//
+// The packaged application defaults to the hosted API. Override with
+// -PapiBaseUrl=https://your-server or at runtime with TRIBUNALTRACK_API_BASE_URL /
+// -Dtribunaltrack.api.baseUrl.
 //
 // jpackage bundles a trimmed Java runtime and the JavaFX jars, so the produced
 // application runs without a separate Java installation.
 // ---------------------------------------------------------------------------
 tasks.register('jpackage', Exec) {
     group = 'distribution'
-    description = 'Builds a self-contained native application image using the JDK jpackage tool.'
+    description = 'Builds a self-contained native application image or installer using the JDK jpackage tool.'
     dependsOn tasks.named('installDist')
 
     def jpackageType = (project.findProperty('jpackageType') ?: 'app-image').toString()
+    def apiBaseUrl = (project.findProperty('apiBaseUrl') ?: 'https://tribunaltrack-api.onrender.com').toString().trim()
     def appImageDir = layout.buildDirectory.dir('jpackage').get().asFile
     def installDir = layout.buildDirectory.dir("install/${project.name}").get().asFile
     def javaHome = System.getProperty('java.home')
@@ -101,7 +117,7 @@ tasks.register('jpackage', Exec) {
         appImageDir.mkdirs()
     }
 
-    commandLine(
+    def args = [
             jpackageTool.absolutePath,
             '--type', jpackageType,
             '--name', 'TribunalTrack',
@@ -112,6 +128,34 @@ tasks.register('jpackage', Exec) {
             '--main-jar', "${project.name}-${project.version}.jar",
             '--main-class', 'com.tribunaltrack.desktop.Launcher',
             '--dest', appImageDir.absolutePath,
-            '--java-options', '-Dfile.encoding=UTF-8'
-    )
+            '--java-options', '-Dfile.encoding=UTF-8',
+            '--java-options', "-Dtribunaltrack.api.defaultBaseUrl=${apiBaseUrl}"
+    ]
+
+    if (javafxPlatform.startsWith('mac')) {
+        def icon = file('packaging/TribunalTrack.icns')
+        if (icon.exists()) {
+            args += ['--icon', icon.absolutePath]
+        }
+        args += [
+                '--mac-package-name', 'TribunalTrack',
+                '--mac-package-identifier', 'com.tribunaltrack.desktop'
+        ]
+    }
+
+    if (javafxPlatform == 'win' && jpackageType in ['exe', 'msi']) {
+        def icon = file('packaging/TribunalTrack.ico')
+        if (icon.exists()) {
+            args += ['--icon', icon.absolutePath]
+        }
+        args += [
+                '--win-menu',
+                '--win-shortcut',
+                '--win-dir-chooser',
+                '--win-per-user-install',
+                '--win-upgrade-uuid', '5f6a7b8c-9d0e-4f1a-b2c3-d4e5f6071829'
+        ]
+    }
+
+    commandLine(args)
 }
