@@ -6,6 +6,8 @@ TribunalTrack is a desktop case-management prototype for India's Motor Accident 
 
 Download the Windows x64 `.exe` or the macOS `.dmg` for Apple Silicon or Intel. Each installer bundles the Java runtime and connects to the hosted API. Sign in with an account issued by the deployment administrator. [Desktop releases](https://github.com/kapil3771/tribunaltrack/releases)
 
+Build local installers or publish a tagged release using the [desktop build guide](docs/desktop-builds.md).
+
 ## What it does
 
 - Register claims and manage stakeholders, vehicles, and insurance policies.
