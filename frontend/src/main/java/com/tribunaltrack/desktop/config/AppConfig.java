@@ -10,11 +10,14 @@ import java.util.prefs.Preferences;
  * Runtime configuration for the desktop client. The backend base URL can be overridden
  * (without a rebuild) via the {@code TRIBUNALTRACK_API_BASE_URL} environment variable or
  * the {@code tribunaltrack.api.baseUrl} JVM system property. Otherwise the app uses the
- * server saved from the sign-in screen or the local development default.
+ * server saved from the sign-in screen or the packaged default
+ * ({@code tribunaltrack.api.defaultBaseUrl}). When neither is present it falls back to the
+ * local development default.
  */
 public final class AppConfig {
 
     public static final String DEFAULT_BASE_URL = "http://localhost:8081";
+    private static final String DEFAULT_BASE_URL_PROPERTY = "tribunaltrack.api.defaultBaseUrl";
     public static final String API_PREFIX = "/api/v1";
     private static final String SERVER_ADDRESS = "serverAddress";
     private static final Set<String> LOOPBACK_HOSTS = Set.of("localhost", "127.0.0.1", "[::1]");
@@ -32,7 +35,12 @@ public final class AppConfig {
         if (override != null) {
             return new AppConfig(override);
         }
-        return new AppConfig(preferences().get(SERVER_ADDRESS, DEFAULT_BASE_URL));
+        return new AppConfig(preferences().get(SERVER_ADDRESS, defaultBaseUrl()));
+    }
+
+    static String defaultBaseUrl() {
+        String value = System.getProperty(DEFAULT_BASE_URL_PROPERTY);
+        return value == null || value.isBlank() ? DEFAULT_BASE_URL : value.trim();
     }
 
     public static String serverAddressOverride() {
