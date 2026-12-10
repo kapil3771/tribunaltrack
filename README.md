@@ -31,7 +31,7 @@ With JDK 17 installed, run the Gradle wrapper from `frontend/`.
 ./gradlew run
 ```
 
-On Windows, run `gradlew.bat run`. Open **Server settings…** on the sign-in screen and enter `https://tribunaltrack-api.onrender.com` to connect to the hosted API.
+On Windows, run `gradlew.bat run`. Open **Server settings…** on the sign-in screen and enter `https://tribunaltrack-api.onrender.com` to connect to the hosted API. [Desktop workflow guide](docs/desktop-workflow.md)
 
 ## Team
 
