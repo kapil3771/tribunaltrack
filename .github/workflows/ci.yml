@@ -1,0 +1,82 @@
+name: CI
+
+# OPS-001: compile, test (PostgreSQL/Testcontainers), and verify the Flyway
+# migration range on every pull request and every push to the primary branch.
+# Any failing step exits non-zero and fails the job, so failures block merges.
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Cancel superseded runs on the same ref to keep CI credit use bounded.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test-migrate:
+    name: Build, test, and migrate (PostgreSQL 16)
+    # ubuntu-latest is a Docker-capable GitHub-hosted runner, which Testcontainers
+    # requires to start the postgres:16-alpine containers used by the integration tests.
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle (wrapper + dependency caching)
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Secret scan (SEC-002)
+        run: bash scripts/secret-scan.sh
+
+      - name: Verify Docker/Testcontainers availability
+        run: docker info
+
+      - name: Compile production and test sources
+        run: ./gradlew compileJava compileTestJava --stacktrace
+
+      - name: Run full test suite (includes PostgreSQL Testcontainers ITs)
+        run: ./gradlew test --stacktrace
+
+      - name: Verify Flyway migration ITs actually ran (clean V1..V19 + V17 -> latest)
+        shell: bash
+        run: |
+          set -euo pipefail
+          results_dir="build/test-results/test"
+          expected=(
+            "com.tribunaltrack.migration.FlywayMigrationIT"
+            "com.tribunaltrack.migration.FlywayUpgradePathIT"
+          )
+          status=0
+          for class in "${expected[@]}"; do
+            file="${results_dir}/TEST-${class}.xml"
+            if [[ ! -f "$file" ]]; then
+              echo "::error::Required migration test ${class} did not execute (missing ${file})."
+              status=1
+              continue
+            fi
+            suite="$(grep -m1 -oE '<testsuite[^>]*>' "$file")"
+            tests="$(sed -E 's/.*[[:space:]]tests="([0-9]+)".*/\1/' <<<"$suite")"
+            failures="$(sed -E 's/.*[[:space:]]failures="([0-9]+)".*/\1/' <<<"$suite")"
+            errors="$(sed -E 's/.*[[:space:]]errors="([0-9]+)".*/\1/' <<<"$suite")"
+            skipped="$(sed -E 's/.*[[:space:]]skipped="([0-9]+)".*/\1/' <<<"$suite")"
+            echo "${class}: tests=${tests} failures=${failures} errors=${errors} skipped=${skipped}"
+            if [[ "$tests" -lt 1 || "$failures" != "0" || "$errors" != "0" || "$skipped" != "0" ]]; then
+              echo "::error::Migration verification ${class} did not pass cleanly."
+              status=1
+            fi
+          done
+          exit "$status"

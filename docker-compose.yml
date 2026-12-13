@@ -1,0 +1,79 @@
+# TribunalTrack — local production-like stack (OPS-002 / Section Q).
+#
+# Supported services:
+#   * postgres — the application's only required external dependency.
+#   * backend  — the Spring Boot application image (Dockerfile), non-root, with
+#                health/readiness probes and Flyway migrations applied at startup.
+#
+# External services that the code does NOT yet wire to a live adapter are
+# intentionally NOT started here (MinIO/S3 object storage, RabbitMQ relay,
+# ClamAV scanner). Starting them would misrepresent the integration state. They
+# are tracked in the master plan as external-dependency items and can be added
+# once their adapters are implemented.
+#
+# Secrets are supplied through the environment / a local `.env` file (see
+# `.env.example`); no secret is committed. Replace the demo defaults before any
+# non-local use.
+#
+# Usage:
+#   cp .env.example .env      # then edit .env (JWT key paths, PII key)
+#   docker compose up -d --build
+#   curl http://localhost:8080/actuator/health
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: tribunaltrack-postgres
+    environment:
+      POSTGRES_DB: ${DB_NAME:-tribunaltrack}
+      POSTGRES_USER: ${DB_USERNAME:-tribunaltrack}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - tribunaltrack-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-tribunaltrack} -d ${DB_NAME:-tribunaltrack}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tribunaltrack:local
+    container_name: tribunaltrack-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-tribunaltrack}
+      DB_USERNAME: ${DB_USERNAME:-tribunaltrack}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD must be set in .env}
+      JWT_PRIVATE_KEY_LOCATION: file:/run/secrets/jwt-private.pem
+      JWT_PUBLIC_KEY_LOCATION: file:/run/secrets/jwt-public.pem
+      PII_ENCRYPTION_KEY: ${PII_ENCRYPTION_KEY:?PII_ENCRYPTION_KEY must be set in .env}
+      SERVER_PORT: "8080"
+      # Local-demo bootstrap only. The `dev` profile bean does not exist outside
+      # this profile, so production must run with the default profile and no
+      # bootstrap variables.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      BOOTSTRAP_INITIAL_USER_ENABLED: ${BOOTSTRAP_INITIAL_USER_ENABLED:-true}
+      BOOTSTRAP_INITIAL_USER_USERNAME: ${BOOTSTRAP_INITIAL_USER_USERNAME:-admin}
+      BOOTSTRAP_INITIAL_USER_PASSWORD: ${BOOTSTRAP_INITIAL_USER_PASSWORD:?set a LOCAL demo admin password}
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./secrets:/run/secrets:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+volumes:
+  tribunaltrack-pgdata:

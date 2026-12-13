@@ -1,0 +1,343 @@
+\documentclass{beamer}
+
+\mode<presentation> {
+
+\usetheme{Madrid}
+
+\usepackage{tikz}
+\usepackage{svg}
+\usepackage{array}
+
+\usepackage{ragged2e}
+
+}
+
+\usepackage{graphicx} % Allows including images
+\usepackage{booktabs} % Allows the use of \toprule, \midrule and \bottomrule in tables
+
+%----------------------------------------------------------------------------------------
+%	TITLE PAGE
+%----------------------------------------------------------------------------------------
+
+\title[TribunalTrack]{%
+\textbf{\LARGE TribunalTrack}\\[0.35cm]
+\large
+Centralized System for Digitization and Enforcement of the Motor Accidents Claims(DAR) Procedure
+}
+
+\author[AIDS Department]{
+  Marathe Kapil Pravin (EN23107075)\\
+  Oswal Rohita Manoj (EN23107086)\\
+  Patle Mahima Umesh (EN23107091)\\
+  Sonar Atharva Mohan (EN23107123)\\[0.6cm]
+  \textbf{Under the Guidance of}\\
+  Mrs. Swati Ghadage
+  }
+\institute[VPKBIET] % Your institution as it will appear on the bottom of every slide, may be shorthand to save space
+{
+{
+  Department of Artificial Intelligence $\&$ Data Science\\ Vidya Pratishthan's Kamalnayan Bajaj Institute of Engineering and Technology\\
+  Vidyanagari, Baramati-413133} \\ % Your institution for the title page
+\medskip
+%\textit{john@smith.com} % Your email address
+}
+
+\logo{\begin{tikzpicture}
+\filldraw[color=red!50, fill=red!25, very thick](1,8) circle (0.0);
+\includegraphics[height=8mm, width=7mm]{vp.png}
+\node[draw,color=white] at (0,0) {};
+\end{tikzpicture}}
+
+\date{
+Academic Year 2026--27
+} % Date, can be changed to a custom date
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+
+\begin{frame}{Introduction}
+\small
+
+\begin{block}{Overview}
+The Motor Vehicles Act, 1988 established Motor Accident Claims Tribunals (MACTs) to provide compensation to accident victims \cite{mv1988}. Research identifies procedural delays, regional variation, and difficulties in achieving timely and consistent compensation \cite{paper1}. The Central Motor Vehicles (Fifth Amendment) Rules, 2022, prescribe the Detailed Accident Report (DAR) procedure and statutory timelines \cite{cmvr2022}. TribunalTrack is a Spring Boot backend that records case information, validates statutory form prerequisites, calculates deadlines, and supports compensation and document workflows.
+\end{block}
+
+\begin{itemize}
+\setlength\itemsep{0.3em}
+\item Provides secured REST services for case, form, workflow, compensation, and document operations.
+\item Replaces fragmented paper records with linked PostgreSQL records and locked form submissions.
+\item Calculates statutory due dates and checks form prerequisites; scheduled scans identify approaching and overdue deadlines.
+
+\end{itemize}
+
+\end{frame}
+
+\begin{frame}{Challenges}
+\small
+\begin{itemize}
+\setlength\itemsep{0.4em}
+\item Paper-based case records are difficult to maintain, retrieve, and securely transfer between stakeholders.
+\item Police, Insurance Companies, and Tribunals maintain separate, siloed records, causing severe delays.
+\item Complex compensation rules and changing judicial standards make consistent calculation difficult \cite{paper1}.
+\item Existing systems lack automated statutory deadline tracking, causing missed legal timelines.
+\item Absence of secure digital audit trails reduces transparency and legal accountability.
+\item Existing systems provide limited scalability and interoperability across government departments.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Problem Statement}
+\small
+To develop a desktop platform that accepts accident case details, stakeholder information, investigation records, and statutory documents as input, digitally processes and manages the complete MACT and DAR workflow, and delivers case tracking, workflow automation, and statutory compliance, thereby improving efficiency, transparency, and timely claim processing.
+\end{frame}
+
+\begin{frame}{Literature Survey}
+
+\fontsize{9.5}{11}\selectfont
+\renewcommand{\arraystretch}{1.1}
+
+\centering
+
+\resizebox{0.96\linewidth}{!}{%
+\begin{tabular}{|
+>{\RaggedRight\arraybackslash}p{2.8cm}|
+>{\RaggedRight\arraybackslash}p{3.2cm}|
+>{\RaggedRight\arraybackslash}p{5.8cm}|}
+\hline
+\textbf{Paper} & \textbf{Method} & \textbf{Findings} \\
+\hline
+
+Nayyar \& Anand (2025) \cite{paper1}
+&
+Analytical study of MACT functioning and jurisprudence under the MV Act, 1988.
+&
+Discussed MACT jurisdiction, compensation principles, the multiplier method, DAR-related procedure, and continuing procedural delays and regional inconsistencies.
+\\
+\hline
+
+Sharma \& Bhardwaj (2026) \cite{paper3}
+&
+Analysis of alternative dispute resolution in motor-accident compensation claims.
+&
+Examined negotiation, mediation, conciliation, arbitration, and Lok Adalats as ways to reduce delay and cost, while noting risks such as unequal bargaining power and inadequate compensation.
+\\
+\hline
+
+Sharma \& Bhardwaj (2025) \cite{paper5}
+&
+Study of Lok Adalats in motor-accident claim settlement.
+&
+Reported benefits of inexpensive and conciliatory settlement, while identifying concerns about fairness, awareness, bargaining power, and institutional capacity.
+\\
+\hline
+
+\end{tabular}
+} % 
+
+\end{frame}
+
+\begin{frame}{Flowchart}
+
+\centering
+
+\includegraphics[
+    width=\textwidth,
+    height=0.85\textheight,
+    keepaspectratio
+]{flow.pdf}
+
+\end{frame}
+
+\begin{frame}{Methodology}
+\footnotesize
+\begin{itemize}
+\setlength\itemsep{0.4em}
+\item \textbf{Requirement Analysis}
+\begin{itemize}
+\item Study MACT/DAR procedures and identify challenges.
+\item Derive functional and non-functional requirements.
+\end{itemize}
+
+\item \textbf{System Design}
+\begin{itemize}
+\item Design modular bounded contexts using DDD and Hexagonal Architecture.
+\item Ensure scalability, maintainability, and separation of concerns.
+\end{itemize}
+
+\item \textbf{Database Design}
+\begin{itemize}
+\item Develop a normalized PostgreSQL database.
+\item Store cases, forms, documents, stakeholders, and audit records securely.
+\end{itemize}
+
+\item \textbf{Application Development}
+\begin{itemize}
+\item Develop using JavaFX, Spring Boot, REST APIs, JWT, and RBAC.
+\item Provide secure access to authorized stakeholders.
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Methodology}
+\footnotesize
+\begin{itemize}
+\setlength\itemsep{0.4em}
+\item \textbf{Workflow Automation}
+\begin{itemize}
+\item Automate DAR processing, document management, and case workflow.
+\item Ensure standardized and legally compliant processing.
+\end{itemize}
+
+\item \textbf{Timeline Management}
+\begin{itemize}
+\item Track statutory deadlines and generate reminders.
+\item Notify stakeholders about pending and overdue tasks.
+\end{itemize}
+
+\item \textbf{Validation \& Audit}
+\begin{itemize}
+\item Validate business rules and maintain audit logs.
+\item Ensure accountability and legal compliance.
+\end{itemize}
+
+\item \textbf{Testing \& Deployment}
+\begin{itemize}
+\item Perform unit, integration, functional, and security testing.
+\item Deploy as a standalone desktop application with PostgreSQL.
+\end{itemize}
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Technology Stack}
+\scriptsize
+\renewcommand{\arraystretch}{1.1}
+\centering
+\begin{tabular}{|p{3.5cm}|p{6cm}|}
+\hline
+\textbf{Layer} & \textbf{Technology} \\
+\hline
+Programming Language & Java 21 \\
+\hline
+Backend Framework & Spring Boot 4 \\
+\hline
+Architecture & Domain-Driven Design (DDD), Hexagonal Architecture \\
+\hline
+Frontend Framework & JavaFX \\
+\hline
+Database & PostgreSQL \\
+\hline
+ORM & Spring Data JPA / Hibernate \\
+\hline
+Database Migration & Flyway \\
+\hline
+Security & Spring Security, JWT (RS256), RBAC \\
+\hline
+Build Tool & Gradle \\
+\hline
+Testing & JUnit 5, Testcontainers \\
+\hline
+Operating Environment & Java Runtime Environment (JDK 21) \\
+\hline
+\end{tabular}
+\end{frame}
+
+
+\begin{frame}{Comparison of Methods/Technology}
+\scriptsize
+\renewcommand{\arraystretch}{1.5}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{|p{2.5cm}|p{4.5cm}|p{5.2cm}|}
+\hline
+\textbf{Feature} & \textbf{Existing System (Manual)} & \textbf{TribunalTrack (Proposed)} \\
+\hline
+Record Management & Paper-based files; absence of prompt and verified data causes integrity issues. & PostgreSQL stores cases, people, vehicles and forms as linked digital records. Submitted forms are saved and locked against further changes. \\
+\hline
+Workflow Sequence & Relies on manual discretion; procedural delays and challenges in enforcement of awards are common. & The system checks each step and prevents forms or case stages from being completed in the wrong order. \\
+\hline
+Deadline Tracking & Manual registers; inordinate delays in claim adjudication arise from weak statutory tracking. & Statutory due dates are calculated from the accident and later events. A daily scan identifies approaching and overdue work. \\
+\hline
+Compensation Math & Manual arithmetic; prone to whims, wild guesses and arbitrariness despite Supreme Court guidelines. & Death and injury calculations use structured compensation heads, age-based multipliers and precise decimal arithmetic. \\
+\hline
+Evidence Audit & Physical attachments risk being lost; limited transparency reduces legal accountability. & Uploads are checked, securely identified, versioned and verified for integrity. User and time details are recorded for database changes; a full action audit trail is still planned. \\
+\hline
+\end{tabular}%
+}
+\end{frame}
+
+
+\begin{frame}{Conclusion}
+\small
+{}
+TribunalTrack aims to modernize the MACT claim management process through a secure, scalable and legally compliant desktop platform. By integrating multiple stakeholders into a unified system, the project seeks to improve transparency, efficiency and accountability while reducing delays in accident claim processing.
+
+\vspace{0.4cm}
+\centering
+\end{frame}
+
+\begin{frame}{References}
+
+\scriptsize
+
+\begin{thebibliography}{99}
+
+\bibitem{paper3}
+Sharma, R., \& Bhardwaj, S. \textit{Alternative Dispute Resolution in Motor Accident Compensation Claims}. Journal of Advances and Scholarly Research in Allied Education, Vol. 23, No. 1, January 2026.
+
+\bibitem{paper5}
+Sharma, R., \& Bhardwaj, S. \textit{Role of Lok Adalats in Settlement of Motor Accident Claims in India}. Journal of Advances and Scholarly Research in Allied Education, Vol. 22, No. 5, October 2025.
+
+\bibitem{paper1}
+Nayyar, T., \& Anand, M. \textit{Adjudication of Motor Accident Claims in India: An Analytical Study on the Functioning, Jurisprudence, and Compensation Framework under the Motor Vehicles Act, 1988}. International Journal of Law Management \& Humanities, Vol. 8, No. 3, 2025.
+
+\bibitem{paper4}
+Sharma, Y., Chauhan, P., Sharma, S., \& Chaudhary, N. \textit{Motor Accident Compensation Adjudication in India: Framework, Evolution and Systemic Challenges}. VIDHIGYA: The Journal of Legal Awareness, Vol. 20, No. 1--2, 2025.
+
+\bibitem{paper2}
+Dahariya, A. (Guide). \textit{Motor Accident Claims Cases: Just Compensation in Death Cases}. Judicial Training Programme, Ambikapur, Chhattisgarh, 2023.
+
+\end{thebibliography}
+
+\end{frame}
+
+\begin{frame}{References}
+
+\scriptsize
+
+\begin{thebibliography}{99}
+
+\setcounter{enumiv}{5}
+
+\bibitem{paper6}
+Kohli, K., \& Tiwari, P. \textit{Compensation under Motor Vehicle Laws: An Analytical Study in Indian Perspective}. International Journal of Law Management \& Humanities, Vol. 7, No. 3, 2024.
+
+\bibitem{mv1988}
+Government of India. \textit{The Motor Vehicles Act, 1988 (as amended)}. Ministry of Law and Justice, Government of India.
+
+\bibitem{cmvr2022}
+Government of India. \textit{The Central Motor Vehicles (Fifth Amendment) Rules, 2022}. Ministry of Road Transport and Highways (MoRTH).
+
+\bibitem{mctap}
+Supreme Court of India. \textit{Modified Claims Tribunal Agreed Procedure (MCTAP) and Related Directions for Motor Accident Claims Tribunals}.
+
+\bibitem{dar}
+Ministry of Road Transport and Highways (MoRTH). \textit{Detailed Accident Report (DAR) Forms and Guidelines}.
+
+\end{thebibliography}
+
+\end{frame}
+
+\begin{frame}
+\begin{center}
+\vfill
+{\Huge \textbf{Thank You}}
+\vfill
+\end{center}
+\end{frame}
+
+%----------------------------------------------------------------------------------------
+
+\end{document}
