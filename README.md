@@ -76,27 +76,6 @@ process in software and is deployed as a small hosted pilot. It is not an offici
 government system and does not replace statutory records or legal advice. See
 [Project Status and Limitations](#project-status-and-limitations).
 
-## Application Screenshots
-
-These screenshots are taken from the running JavaFX desktop client. The desktop
-application connects to the hosted REST API; screenshots were captured during a
-local review session.
-
-| Sign in and server selection | Case registry |
-| --- | --- |
-| ![Sign in screen](docs/screenshots/login.png) | ![Case registry](docs/screenshots/case-registry.png) |
-| Sign in, activate a stakeholder account, or change the server address. | Search, filter and open cases from the registry. |
-
-| My work | Workflow and deadlines |
-| --- | --- |
-| ![My work](docs/screenshots/my-work.png) | ![Workflow and deadlines](docs/screenshots/workflow-deadlines.png) |
-| A role-aware work queue for the signed-in user. | Case workflow state, statutory deadlines and extensions. |
-
-| Compensation and awards | Case control tower |
-| --- | --- |
-| ![Compensation and awards](docs/screenshots/compensation-awards.png) | ![Case control tower](docs/screenshots/case-control-tower.png) |
-| Compensation computation, award review and financial controls. | A consolidated view of case activity and pending work. |
-
 ## Features
 
 ### Case registry and parties
@@ -305,7 +284,6 @@ tribunal-track-server/
 │       ├── auth/                # Token and capability handling
 │       ├── config/              # Server-address configuration
 │       └── ui/                  # Screens and controllers
-├── docs/                        # Architecture, API, DB, deployment, operations
 ├── scripts/                     # Local run, backup, restore, secret scan
 └── .github/workflows/           # CI and desktop release automation
 ```
@@ -321,8 +299,8 @@ Each backend bounded context follows the same internal layering:
 
 PostgreSQL 16 is the system of record. Flyway migrations define the schema and
 Hibernate only validates it. The full schema, including all 60 tables and their
-constraints, is documented in [docs/DATABASE.md](docs/DATABASE.md) and
-[docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md).
+constraints, is defined by the migrations under
+`src/main/resources/db/migration`.
 
 The diagram below shows the main operational relationships. Audit, notification,
 ShedLock and reference-data tables are omitted for readability.
@@ -373,7 +351,8 @@ Key design points:
 
 The API is versioned under `/api/v1` and returns JSON. The complete endpoint
 reference — 178 endpoints across 29 controllers, with methods, paths, required
-authorities and handler names — is in [docs/API.md](docs/API.md).
+authorities and handler names — is defined by the controllers under
+`src/main/java/com/tribunaltrack`.
 
 ### Authentication
 
@@ -555,8 +534,7 @@ Get-FileHash .\TribunalTrack-1.0.0-windows-x64.exe -Algorithm SHA256
 
 Use **Server settings…** on the sign-in screen to confirm the API address. For the
 hosted deployment, use `https://tribunaltrack-api.onrender.com`. If you received a
-one-time activation code, choose **Activate account…** first. See the
-[desktop workflow guide](docs/desktop-workflow.md) for a walkthrough.
+one-time activation code, choose **Activate account…** first.
 
 > The hosted API runs on a free Render instance. It sleeps after a period without
 > traffic, so the first request after idle time can take longer than usual. The
@@ -845,14 +823,13 @@ Reconstructed historical commits are recorded in
 - **Per-form statutory validation is partial.** Forms enforce structure and
   prerequisites, but not the full per-field statutory schema.
 - **Some legal questions remain open.** Where authoritative sources were
-  insufficient, behaviour is configurable rather than hard-coded; see
-  [docs/decisions/LEGAL_QUESTIONS.md](docs/decisions/LEGAL_QUESTIONS.md).
+  insufficient, behaviour is configurable rather than hard-coded.
 - **Container builds are not byte-for-byte reproducible.** Base images are pinned,
   but dependency downloads and jar timestamps are not normalized.
 - **No production monitoring stack.** Actuator and Prometheus metrics are exposed,
   but no Prometheus server or alerting stack is deployed.
-- **Swagger is disabled in production.** Use `docs/API.md` for the endpoint
-  reference.
+- **Swagger is disabled in production.** Use the controller sources under
+  `src/main/java/com/tribunaltrack` for the endpoint reference.
 - **Single-instance assumptions.** ShedLock protects scheduled work, but the pilot
   is not load-tested for a large concurrent registry.
 - **Public pilot data.** Use synthetic cases on the public free-tier deployment.
